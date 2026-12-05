@@ -98,7 +98,6 @@ func _show_menu():
 	title.rect_size = Vector2(866,65)
 	title.align = Label.ALIGN_CENTER
 	title.add_color_override("font_color",Color(0.18,0.78,1.0))
-	title.add_font_override("font",_make_font(48))
 	panel.add_child(title)
 
 	var subtitle = Label.new()
@@ -107,14 +106,12 @@ func _show_menu():
 	subtitle.rect_size = Vector2(866,34)
 	subtitle.align = Label.ALIGN_CENTER
 	subtitle.add_color_override("font_color",Color(0.85,0.45,1.0))
-	subtitle.add_font_override("font",_make_font(20))
 	panel.add_child(subtitle)
 
 	var char_label = _menu_label("CHOISIS TON PILOTE",Vector2(90,155),panel)
 	var char_select = OptionButton.new()
 	char_select.rect_position = Vector2(90,195)
 	char_select.rect_size = Vector2(300,52)
-	char_select.add_font_override("font",_make_font(20))
 	for character in CHARACTERS:
 		char_select.add_item(character.name + "  -  " + character.style)
 	char_select.select(selected_character)
@@ -125,7 +122,6 @@ func _show_menu():
 	var track_select = OptionButton.new()
 	track_select.rect_position = Vector2(475,195)
 	track_select.rect_size = Vector2(300,52)
-	track_select.add_font_override("font",_make_font(20))
 	for track in TRACKS:
 		track_select.add_item(track.name)
 	track_select.select(selected_track)
@@ -138,14 +134,12 @@ func _show_menu():
 	info.rect_size = Vector2(746,80)
 	info.align = Label.ALIGN_CENTER
 	info.add_color_override("font_color",Color(0.75,0.83,1.0))
-	info.add_font_override("font",_make_font(22))
 	panel.add_child(info)
 
 	var start = Button.new()
 	start.text = "COMMENCER LA COURSE"
 	start.rect_position = Vector2(205,405)
 	start.rect_size = Vector2(456,76)
-	start.add_font_override("font",_make_font(28))
 	start.add_color_override("font_color",Color(1,1,1))
 	start.connect("pressed",self,"_start_race")
 	panel.add_child(start)
@@ -156,7 +150,6 @@ func _show_menu():
 	footer.rect_size = Vector2(766,40)
 	footer.align = Label.ALIGN_CENTER
 	footer.add_color_override("font_color",Color(0.45,0.65,0.85))
-	footer.add_font_override("font",_make_font(17))
 	panel.add_child(footer)
 	start.grab_focus()
 
@@ -166,15 +159,8 @@ func _menu_label(value,pos,parent):
 	label.rect_position = pos
 	label.rect_size = Vector2(300,32)
 	label.add_color_override("font_color",Color(0.3,0.82,1.0))
-	label.add_font_override("font",_make_font(19))
 	parent.add_child(label)
 	return label
-
-func _make_font(size):
-	var font = DynamicFont.new()
-	font.font_data = load("res://assets/fonts/Roboto-Regular.ttf") if ResourceLoader.exists("res://assets/fonts/Roboto-Regular.ttf") else null
-	font.size = size
-	return font
 
 func _on_character_selected(index):
 	selected_character = index
@@ -268,6 +254,30 @@ func _build_ai():
 		ai_karts.append(bot)
 
 func _make_kart_model(parent,color):
+	# Petit pilote stylise, construit avec des primitives legeres.
+	var driver_body = MeshInstance.new()
+	var driver_mesh = SphereMesh.new()
+	driver_mesh.radius = 0.38
+	driver_mesh.height = 0.76
+	driver_body.mesh = driver_mesh
+	driver_body.translation = Vector3(0,0.63,0.12)
+	driver_body.material_override = _material(color.darkened(0.22))
+	parent.add_child(driver_body)
+	var helmet = MeshInstance.new()
+	var helmet_mesh = SphereMesh.new()
+	helmet_mesh.radius = 0.34
+	helmet_mesh.height = 0.58
+	helmet.mesh = helmet_mesh
+	helmet.translation = Vector3(0,1.15,-0.05)
+	helmet.material_override = _material(color.lightened(0.18))
+	parent.add_child(helmet)
+	var visor = MeshInstance.new()
+	var visor_mesh = CubeMesh.new()
+	visor_mesh.size = Vector3(0.42,0.12,0.12)
+	visor.mesh = visor_mesh
+	visor.translation = Vector3(0,1.16,-0.34)
+	visor.material_override = _material(Color(0.025,0.045,0.08))
+	parent.add_child(visor)
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
 	body_mesh.size = Vector3(1.7,0.65,2.5)
@@ -301,14 +311,12 @@ func _build_race_hud():
 	hud.rect_position = Vector2(25,20)
 	hud.rect_size = Vector2(900,50)
 	hud.add_color_override("font_color",Color(0.35,0.86,1.0))
-	hud.add_font_override("font",_make_font(25))
 	race_layer.add_child(hud)
 	var hint = Label.new()
 	hint.text = "W / HAUT : ACCELERER     S / BAS : FREINER     A-D / FLECHES : TOURNER"
 	hint.rect_position = Vector2(25,700)
 	hint.rect_size = Vector2(1250,35)
 	hint.add_color_override("font_color",Color(0.9,0.9,1.0))
-	hint.add_font_override("font",_make_font(16))
 	race_layer.add_child(hint)
 
 func _process(delta):
@@ -381,13 +389,11 @@ func _finish_race():
 	result.rect_size = Vector2(666,220)
 	result.align = Label.ALIGN_CENTER
 	result.add_color_override("font_color",Color(0.25,0.9,1.0))
-	result.add_font_override("font",_make_font(38))
 	race_layer.add_child(result)
 	var back = Button.new()
 	back.text = "RETOUR AU MENU"
 	back.rect_position = Vector2(515,480)
 	back.rect_size = Vector2(330,70)
-	back.add_font_override("font",_make_font(24))
 	back.connect("pressed",self,"_return_to_menu")
 	race_layer.add_child(back)
 	back.grab_focus()
