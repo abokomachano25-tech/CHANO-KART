@@ -1,20 +1,24 @@
 # CHANO KART – 3D Racing Edition
 
-Jeu de karting arcade 3D original, développé avec **Godot 4** pour Android TV.
+Jeu de karting arcade 3D original, développé avec **Godot 3.6 GLES2** pour Android TV.
+
+## Pourquoi Godot 3.6 ?
+
+La TV cible utilise un GPU Mali-450 MP. Ce GPU prend en charge OpenGL ES 2.0, tandis que le moteur Compatibility de Godot 4 utilise OpenGL ES 3.0 sur Android. Godot 3.6 avec GLES2 est donc le choix prudent pour viser cette TV. Godot 3.6 prend en charge la cible Android 14 / SDK 34.
 
 ## Cible technique
 
-- Android TV (cible initiale : Android 14 / API 34)
-- Rendu Godot **Compatibility / OpenGL ES**
+- Android TV 14 / API 34
+- GPU Mali-450 MP : rendu GLES2
 - Résolution de référence : 1366 × 768
-- Optimisation prévue pour les appareils modestes (géométrie légère et ombres désactivées).
+- Faible consommation de mémoire : géométrie simple, pas d'ombres temps réel.
 
 ## Prototype actuel
 
 - Circuit 3D en boucle.
 - Kart bleu avec caméra suiveuse.
 - Affichage de la vitesse.
-- Contrôles clavier : W / flèche haut pour accélérer, S / flèche bas pour freiner, A / flèche gauche et D / flèche droite pour tourner.
+- Contrôles : W / flèche haut pour accélérer, S / flèche bas pour freiner, A / flèche gauche et D / flèche droite pour tourner.
 
 ## Compilation Android
 
@@ -24,7 +28,7 @@ Quand la compilation réussit, récupérer l'artefact **CHANO-KART-Android-APK**
 
 ## Manette iPhone et mode hors ligne
 
-La manette Safari et la connexion locale via le point d'accès Wi-Fi de la TV sont prévues pour une étape suivante. Elles ne sont pas encore intégrées au prototype. La communication entre les appareils dépendra aussi des règles réseau du point d'accès de la TV.
+La manette Safari et la connexion locale via le point d'accès Wi-Fi de la TV sont prévues pour l'étape suivante. Elles ne sont pas encore intégrées. La communication entre les appareils dépendra aussi des règles réseau du point d'accès de la TV.
 
 ## État
 
