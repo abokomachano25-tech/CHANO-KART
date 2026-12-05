@@ -57,12 +57,12 @@ jobs:
 
       - name: Validate project
         run: |
-          godot --no-window --path . --editor --quit
+          xvfb-run -a godot --path . --editor --quit
 
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --no-window --path . --export "Android" build/CHANO-KART.apk
+          xvfb-run -a godot --path . --export "Android" build/CHANO-KART.apk
 
       - name: Verify APK exists
         run: |
