@@ -31,14 +31,14 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --licenses
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Install Godot 3.6
+      - name: Install Godot 3.6 headless editor
         run: |
-          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/3.6-stable/Godot_v3.6-stable_linux.x86_64.zip
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/3.6-stable/Godot_v3.6-stable_x11.64.zip
           unzip -q godot.zip
-          sudo install -m 0755 Godot_v3.6-stable_linux.x86_64 /usr/local/bin/godot
+          sudo install -m 0755 Godot_v3.6-stable_x11.64 /usr/local/bin/godot
           godot --version
 
       - name: Install matching Android export templates
@@ -52,16 +52,17 @@ jobs:
 
       - name: Create temporary Android debug signing key
         run: |
+          mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Validate project
         run: |
-          godot --path . --editor --quit
+          godot --no-window --path . --editor --quit
 
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --path . --export "Android" build/CHANO-KART.apk
+          godot --no-window --path . --export "Android" build/CHANO-KART.apk
 
       - name: Verify APK exists
         run: |
