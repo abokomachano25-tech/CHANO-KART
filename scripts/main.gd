@@ -16,7 +16,15 @@ const CHARACTERS = [
 	{"name":"ZURI", "color":Color(1.0,0.72,0.08), "style":"Pilote agile"},
 	{"name":"NOVA", "color":Color(0.08,0.85,0.82), "style":"Pilote futuriste"},
 	{"name":"BOLT", "color":Color(0.9,0.9,0.95), "style":"Pilote turbo"},
-	{"name":"ROCKY", "color":Color(0.55,0.32,0.18), "style":"Pilote robuste"}
+	{"name":"ROCKY", "color":Color(0.55,0.32,0.18), "style":"Pilote robuste"},
+	{"name":"VOLT", "color":Color(0.95,0.95,0.18), "style":"Pilote électrique"},
+	{"name":"MIRA", "color":Color(1.0,0.35,0.62), "style":"Pilote étoile"},
+	{"name":"TITAN", "color":Color(0.32,0.38,0.52), "style":"Pilote blindé"},
+	{"name":"PIXEL", "color":Color(0.20,0.95,0.72), "style":"Pilote arcade"},
+	{"name":"EMBER", "color":Color(1.0,0.24,0.08), "style":"Pilote flamme"},
+	{"name":"AERO", "color":Color(0.35,0.72,1.0), "style":"Pilote aérien"},
+	{"name":"SHADOW", "color":Color(0.22,0.18,0.32), "style":"Pilote furtif"},
+	{"name":"COMET", "color":Color(0.95,0.82,0.42), "style":"Pilote cosmique"}
 ]
 
 const TRACKS = [
@@ -25,7 +33,13 @@ const TRACKS = [
 	{"name":"VOLCANO RACE", "desc":"Roches volcaniques", "ground":Color(0.25,0.10,0.07), "road":Color(0.16,0.13,0.13), "accent":Color(1.0,0.32,0.04), "prop":2},
 	{"name":"MAGIC FOREST", "desc":"Forêt mystérieuse", "ground":Color(0.04,0.23,0.13), "road":Color(0.14,0.18,0.16), "accent":Color(0.35,0.95,0.48), "prop":3},
 	{"name":"ICE MOUNTAIN", "desc":"Montagnes de glace", "ground":Color(0.42,0.58,0.72), "road":Color(0.20,0.29,0.38), "accent":Color(0.35,0.85,1.0), "prop":4},
-	{"name":"DESERT SPEED", "desc":"Dunes et canyon", "ground":Color(0.58,0.34,0.13), "road":Color(0.25,0.20,0.16), "accent":Color(1.0,0.72,0.22), "prop":5}
+	{"name":"DESERT SPEED", "desc":"Dunes et canyon", "ground":Color(0.58,0.34,0.13), "road":Color(0.25,0.20,0.16), "accent":Color(1.0,0.72,0.22), "prop":5},
+	{"name":"SKY BRIDGE", "desc":"Ponts suspendus au-dessus des nuages", "ground":Color(0.22,0.38,0.62), "road":Color(0.20,0.22,0.30), "accent":Color(0.55,0.88,1.0), "prop":4},
+	{"name":"NEON HARBOR", "desc":"Port futuriste et lumières nocturnes", "ground":Color(0.025,0.12,0.20), "road":Color(0.08,0.13,0.20), "accent":Color(0.05,1.0,0.88), "prop":1},
+	{"name":"CANDY CANYON", "desc":"Falaises pastel et virages sucrés", "ground":Color(0.48,0.22,0.40), "road":Color(0.25,0.16,0.25), "accent":Color(1.0,0.42,0.72), "prop":2},
+	{"name":"SKY TEMPLE", "desc":"Ruines anciennes dans les hauteurs", "ground":Color(0.28,0.30,0.38), "road":Color(0.19,0.20,0.25), "accent":Color(1.0,0.78,0.38), "prop":3},
+	{"name":"TOXIC SWAMP", "desc":"Marécage lumineux et brume verte", "ground":Color(0.10,0.20,0.12), "road":Color(0.14,0.18,0.14), "accent":Color(0.52,1.0,0.12), "prop":3},
+	{"name":"COSMIC RING", "desc":"Circuit spatial aux couleurs galactiques", "ground":Color(0.035,0.025,0.12), "road":Color(0.12,0.10,0.22), "accent":Color(0.65,0.28,1.0), "prop":0}
 ]
 
 var speed = 0.0
@@ -222,7 +236,7 @@ func _show_menu():
 	panel.add_child(track_select)
 
 	var info = Label.new()
-	info.text = "8 PILOTES  •  6 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
+	info.text = "16 PILOTES  •  12 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
 	info.rect_position = Vector2(60,290)
 	info.rect_size = Vector2(746,80)
 	info.align = Label.ALIGN_CENTER
