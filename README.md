@@ -8,11 +8,19 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - **6 thèmes de circuit** : Chano Island, Chano City, Volcano Race, Magic Forest, Ice Mountain et Desert Speed.
 - Menu de sélection du pilote et du circuit.
 - 3 adversaires contrôlés par l'ordinateur.
-- Karts et pilotes stylisés en formes 3D légères.
+- Pilotes et karts stylisés en formes 3D légères.
 - Course chronométrée avec affichage de vitesse et compteur de tours.
 - Commandes clavier/télécommande : flèches ou WASD.
+- Première interface de manette iPhone Safari servie directement par la TV sur le réseau local.
 
-Les circuits utilisent actuellement une base de piste commune avec des décors et couleurs différents. Ils seront enrichis progressivement avec des tracés réellement distincts, obstacles et raccourcis.
+## Manette iPhone en mode local
+
+1. La TV doit activer son point d'accès Wi-Fi.
+2. Connecter l'iPhone à ce réseau.
+3. Lancer CHANO KART : l'adresse locale de la manette s'affiche dans le menu.
+4. Ouvrir cette adresse dans Safari sur l'iPhone.
+
+Le serveur local utilise le port TCP 8765 et ne nécessite pas de service cloud. La communication dépend toutefois du fait que le point d'accès de la TV autorise les appareils connectés à communiquer entre eux. Si le hotspot isole ses clients, cette fonction ne pourra pas fonctionner sur ce modèle de TV.
 
 ## Matériel visé
 
@@ -21,7 +29,7 @@ Les circuits utilisent actuellement une base de piste commune avec des décors e
 - Résolution de référence 1366 × 768
 - Modèles simples et ombres désactivées pour limiter la charge.
 
-## Compiler l'APK
+## Compilation APK
 
 Le workflow GitHub Actions **CHANO KART - Android APK** se lance automatiquement à chaque push sur `main`.
 
@@ -31,9 +39,9 @@ Le workflow GitHub Actions **CHANO KART - Android APK** se lance automatiquement
 
 Une compilation réussie ne remplace pas un essai réel sur la télévision.
 
-## Fonctionnalités encore à développer
+## À développer ensuite
 
-- Manette iPhone dans Safari via le point d'accès Wi-Fi de la TV, sans Internet.
-- Tracés distincts et plus de détails propres à chaque circuit.
-- Effets sonores, musique originale, bonus et modes de championnat.
-- Optimisation et tests de compatibilité sur l'appareil réel.
+- Tracés réellement différents, obstacles, raccourcis et bonus.
+- Sons et musique originaux.
+- Modes championnat et classement.
+- Optimisation et tests sur la TV réelle.
