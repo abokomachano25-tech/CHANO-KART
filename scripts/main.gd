@@ -61,6 +61,9 @@ var http_peer = null
 var http_buffer = ""
 var web_controls = {"gas":false,"brake":false,"left":false,"right":false}
 var gamepad_url = "Manette iPhone : démarrage..."
+var boost_timer = 0.0
+var bonus_items = []
+var collected_items = 0
 
 func _ready():
 	_setup_input()
@@ -281,6 +284,8 @@ func _start_race():
 		menu_layer = null
 	race_started = true
 	race_time = 0.0
+	boost_timer = 0.0
+	collected_items = 0
 	lap = 1
 	speed = 0.0
 	_build_track()
@@ -313,6 +318,30 @@ func _build_track():
 	_add_box(Vector3(0,0.15,-TRACK_HALF_Z),Vector3(0.55,0.12,ROAD_WIDTH-0.5),_material(Color(1,1,1)))
 	_add_scenery(track.prop,track.accent)
 	_add_track_landmarks(track.prop,track.accent)
+	_add_race_features(track.accent)
+
+func _add_race_features(accent_color):
+	var turbo_material = _material(accent_color.lightened(0.25))
+	for z in [-TRACK_HALF_Z, TRACK_HALF_Z]:
+		_add_box(Vector3(0,0.22,z),Vector3(8,0.16,ROAD_WIDTH-1.0),turbo_material)
+		var ramp = MeshInstance.new()
+		var ramp_mesh = CubeMesh.new()
+		ramp_mesh.size = Vector3(7,0.55,4)
+		ramp.mesh = ramp_mesh
+		ramp.translation = Vector3(18,0.32,z + (4 if z < 0 else -4))
+		ramp.rotation.x = -0.13 if z < 0 else 0.13
+		ramp.material_override = _material(accent_color.darkened(0.2))
+		add_child(ramp)
+	bonus_items.clear()
+	for pos in [Vector3(-22,1,-TRACK_HALF_Z),Vector3(22,1,-TRACK_HALF_Z),Vector3(TRACK_HALF_X,1,0),Vector3(0,1,TRACK_HALF_Z),Vector3(-TRACK_HALF_X,1,0)]:
+		var item = MeshInstance.new()
+		var crystal = PrismMesh.new()
+		crystal.size = Vector3(1.5,2.0,1.5)
+		item.mesh = crystal
+		item.translation = pos
+		item.material_override = _material(accent_color.lightened(0.35))
+		add_child(item)
+		bonus_items.append(item)
 
 func _add_scenery(kind,accent_color):
 	var rng = RandomNumberGenerator.new()
@@ -549,6 +578,11 @@ func _process(delta):
 			rot = -PI/2.0
 		bot.translation = Vector3(x,0.55,z)
 		bot.rotation.y = rot
+	if boost_timer > 0.0:
+		boost_timer = max(0.0,boost_timer-delta)
+	for item in bonus_items:
+		if is_instance_valid(item):
+			item.rotate_y(delta*1.8)
 	if kart and hud:
 		hud.text = "%s  |  %s  |  TOUR %d/%d  |  VITESSE %03d  |  TEMPS %02d:%02d" % [
 			CHARACTERS[selected_character].name,TRACKS[selected_track].name,lap,TOTAL_LAPS,
@@ -564,8 +598,19 @@ func _physics_process(delta):
 	if abs(speed) > 0.5:
 		kart.rotate_y(-steering*TURN_RATE*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
-	kart.move_and_slide(forward*speed,Vector3.UP)
+	var effective_speed = speed * (1.65 if boost_timer > 0.0 else 1.0)
+	kart.move_and_slide(forward*effective_speed,Vector3.UP)
+	_check_bonus_pickups()
 	_update_laps()
+
+func _check_bonus_pickups():
+	for item in bonus_items:
+		if is_instance_valid(item) and kart.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
+			item.queue_free()
+			boost_timer = 2.8
+			collected_items += 1
+			bonus_items.erase(item)
+			break
 
 func _update_laps():
 	var z = kart.translation.z
@@ -582,8 +627,8 @@ func _finish_race():
 	race_started = false
 	speed = 0.0
 	var result = Label.new()
-	result.text = "COURSE TERMINEE !\n%s\nTemps : %02d:%02d" % [
-		CHARACTERS[selected_character].name,int(race_time/60.0),int(fposmod(race_time,60.0))
+	result.text = "COURSE TERMINEE !\n%s\nBonus ramasses : %d\nTemps : %02d:%02d" % [
+		CHARACTERS[selected_character].name,collected_items,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
 	result.rect_position = Vector2(350,230)
 	result.rect_size = Vector2(666,220)
