@@ -205,6 +205,7 @@ func _build_track():
 	_add_box(Vector3(TRACK_HALF_X,0.13,0),Vector3(0.35,0.10,TRACK_HALF_Z*2),accent)
 	_add_box(Vector3(0,0.15,-TRACK_HALF_Z),Vector3(0.55,0.12,ROAD_WIDTH-0.5),_material(Color(1,1,1)))
 	_add_scenery(track.prop,track.accent)
+	_add_track_landmarks(track.prop,track.accent)
 
 func _add_scenery(kind,accent_color):
 	var rng = RandomNumberGenerator.new()
@@ -229,11 +230,102 @@ func _add_scenery(kind,accent_color):
 		prop.material_override = _material(accent_color.darkened(rng.randf_range(0.0,0.55)))
 		add_child(prop)
 
+func _add_track_landmarks(kind,accent_color):
+	# Silhouettes simples pour donner une identite visuelle a chaque environnement.
+	for side in [-1,1]:
+		for n in range(5):
+			var x = side * (TRACK_HALF_X + 13.0 + float(n % 2) * 3.0)
+			var z = -TRACK_HALF_Z + 12.0 + float(n) * 11.0
+			if kind == 0:
+				_add_palm(Vector3(x,0,z),accent_color)
+			elif kind == 1:
+				_add_box(Vector3(x,7,z),Vector3(5,14,5),_material(accent_color.darkened(0.35)))
+				_add_box(Vector3(x,14.2,z-2.6),Vector3(3,1,0.2),_material(accent_color))
+			elif kind == 2:
+				_add_mountain(Vector3(x,0,z),accent_color,6.0 + float(n % 3) * 2.0)
+			elif kind == 3:
+				_add_tree(Vector3(x,0,z),accent_color)
+			elif kind == 4:
+				_add_mountain(Vector3(x,0,z),accent_color,8.0 + float(n % 2) * 3.0)
+			else:
+				_add_cactus(Vector3(x,0,z),accent_color)
+
+func _add_palm(pos,color):
+	var trunk = MeshInstance.new()
+	var trunk_mesh = CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.42
+	trunk_mesh.height = 5.0
+	trunk.mesh = trunk_mesh
+	trunk.translation = pos + Vector3(0,2.5,0)
+	trunk.material_override = _material(Color(0.38,0.22,0.10))
+	add_child(trunk)
+	for a in range(5):
+		var leaf = MeshInstance.new()
+		var leaf_mesh = CubeMesh.new()
+		leaf_mesh.size = Vector3(0.45,0.18,3.8)
+		leaf.mesh = leaf_mesh
+		leaf.translation = pos + Vector3(0,5.0,0)
+		leaf.rotation.y = float(a) * PI * 0.4
+		leaf.material_override = _material(Color(0.08,0.48,0.18))
+		add_child(leaf)
+
+func _add_tree(pos,color):
+	var trunk = MeshInstance.new()
+	var trunk_mesh = CylinderMesh.new()
+	trunk_mesh.top_radius = 0.3
+	trunk_mesh.bottom_radius = 0.45
+	trunk_mesh.height = 3.0
+	trunk.mesh = trunk_mesh
+	trunk.translation = pos + Vector3(0,1.5,0)
+	trunk.material_override = _material(Color(0.25,0.15,0.08))
+	add_child(trunk)
+	var crown = MeshInstance.new()
+	var crown_mesh = SphereMesh.new()
+	crown_mesh.radius = 2.4
+	crown_mesh.height = 4.8
+	crown.mesh = crown_mesh
+	crown.translation = pos + Vector3(0,4.0,0)
+	crown.material_override = _material(color)
+	add_child(crown)
+
+func _add_mountain(pos,color,height):
+	var peak = MeshInstance.new()
+	var mesh = PrismMesh.new()
+	mesh.size = Vector3(9,height,9)
+	peak.mesh = mesh
+	peak.translation = pos + Vector3(0,height*0.5,0)
+	peak.material_override = _material(color.darkened(0.25))
+	add_child(peak)
+
+func _add_cactus(pos,color):
+	var stem = MeshInstance.new()
+	var mesh = CylinderMesh.new()
+	mesh.top_radius = 0.42
+	mesh.bottom_radius = 0.5
+	mesh.height = 3.6
+	stem.mesh = mesh
+	stem.translation = pos + Vector3(0,1.8,0)
+	stem.material_override = _material(Color(0.12,0.42,0.18))
+	add_child(stem)
+	var arm = MeshInstance.new()
+	var arm_mesh = CubeMesh.new()
+	arm_mesh.size = Vector3(1.8,0.35,0.35)
+	arm.mesh = arm_mesh
+	arm.translation = pos + Vector3(0.9,1.9,0)
+	arm.material_override = _material(Color(0.12,0.42,0.18))
+	add_child(arm)
+
 func _build_player():
 	kart = KinematicBody.new()
 	kart.translation = Vector3(0,0.65,TRACK_HALF_Z-5)
 	add_child(kart)
 	_make_kart_model(kart,CHARACTERS[selected_character].color)
+	var collision = CollisionShape.new()
+	var shape = BoxShape.new()
+	shape.extents = Vector3(0.95,0.55,1.35)
+	collision.shape = shape
+	kart.add_child(collision)
 	camera = Camera.new()
 	camera.translation = Vector3(0,7,11)
 	camera.rotation_degrees = Vector3(-24,0,0)
@@ -371,7 +463,7 @@ func _update_laps():
 	var z = kart.translation.z
 	if z < -TRACK_HALF_Z + 3:
 		lap_gate_armed = true
-	if lap_gate_armed and last_player_z > TRACK_HALF_Z-8 and z <= TRACK_HALF_Z-8:
+	if lap_gate_armed and last_player_z < TRACK_HALF_Z-8 and z >= TRACK_HALF_Z-8:
 		lap += 1
 		lap_gate_armed = false
 		if lap > TOTAL_LAPS:
@@ -412,6 +504,7 @@ func _return_to_menu():
 		if child is MeshInstance or child is WorldEnvironment or child is DirectionalLight:
 			child.queue_free()
 	race_started = false
+	_build_world()
 	_show_menu()
 
 func _material(color):
