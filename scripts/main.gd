@@ -42,10 +42,16 @@ var race_time = 0.0
 var lap = 1
 var last_player_z = 0.0
 var lap_gate_armed = false
+var http_server = null
+var http_peer = null
+var http_buffer = ""
+var web_controls = {"gas":false,"brake":false,"left":false,"right":false}
+var gamepad_url = "Manette iPhone : démarrage..."
 
 func _ready():
 	_setup_input()
 	_build_world()
+	_start_gamepad_server()
 	_show_menu()
 
 func _setup_input():
@@ -77,6 +83,93 @@ func _build_world():
 	sun.light_energy = 0.85
 	sun.shadow_enabled = false
 	add_child(sun)
+
+func _start_gamepad_server():
+	http_server = TCP_Server.new()
+	var err = http_server.listen(8765)
+	if err == OK:
+		var address = _get_lan_ip()
+		gamepad_url = "iPhone : http://" + address + ":8765"
+	else:
+		gamepad_url = "Manette iPhone indisponible"
+		print("CHANO KART local gamepad server error: ", err)
+
+func _get_lan_ip():
+	for address in IP.get_local_addresses():
+		if address.begins_with("192.168.") or address.begins_with("10.") or address.begins_with("172."):
+			return address
+	return "ADRESSE-TV"
+
+func _poll_gamepad_server():
+	if http_server == null:
+		return
+	if http_peer == null and http_server.is_connection_available():
+		http_peer = http_server.take_connection()
+		http_peer.set_no_delay(true)
+		http_buffer = ""
+	if http_peer == null:
+		return
+	var available = http_peer.get_available_bytes()
+	if available > 0:
+		var packet = http_peer.get_partial_data(available)
+		if packet[0] == OK:
+			http_buffer += packet[1].get_string_from_utf8()
+	var header_end = http_buffer.find("\r\n\r\n")
+	if header_end < 0:
+		return
+	var header_text = http_buffer.substr(0,header_end)
+	var lines = header_text.split("\r\n")
+	if lines.empty():
+		return
+	var request_parts = lines[0].split(" ")
+	if request_parts.size() < 2:
+		_close_gamepad_peer()
+		return
+	var method = request_parts[0]
+	var route = request_parts[1]
+	var content_length = 0
+	for line in lines:
+		if line.to_lower().begins_with("content-length:"):
+			content_length = int(line.substr(line.find(":") + 1).strip_edges())
+	var body = http_buffer.substr(header_end + 4)
+	if body.length() < content_length:
+		return
+	if method == "GET" and route == "/":
+		var file = File.new()
+		if file.file_exists("res://gamepad/index.html") and file.open("res://gamepad/index.html",File.READ) == OK:
+			var page = file.get_as_text()
+			file.close()
+			_send_gamepad_response(200,"text/html; charset=utf-8",page)
+		else:
+			_send_gamepad_response(500,"text/plain; charset=utf-8","Page manette introuvable")
+	elif method == "POST" and route == "/input":
+		var parsed = JSON.parse(body)
+		if parsed.error == OK and typeof(parsed.result) == TYPE_DICTIONARY:
+			var values = parsed.result
+			web_controls.gas = bool(values.get("gas",false))
+			web_controls.brake = bool(values.get("brake",false))
+			web_controls.left = bool(values.get("left",false))
+			web_controls.right = bool(values.get("right",false))
+		_send_gamepad_response(204,"text/plain","")
+	else:
+		_send_gamepad_response(404,"text/plain; charset=utf-8","Not found")
+
+func _send_gamepad_response(code,content_type,body):
+	if http_peer:
+		var status = "200 OK" if code == 200 else ("204 No Content" if code == 204 else ("404 Not Found" if code == 404 else "500 Internal Server Error"))
+		var response = "HTTP/1.1 " + status + "\r\n"
+		response += "Content-Type: " + content_type + "\r\n"
+		response += "Content-Length: " + str(body.to_utf8().size()) + "\r\n"
+		response += "Cache-Control: no-store\r\nConnection: close\r\n\r\n"
+		response += body
+		http_peer.put_data(response.to_utf8())
+		_close_gamepad_peer()
+
+func _close_gamepad_peer():
+	if http_peer:
+		http_peer.disconnect_from_host()
+	http_peer = null
+	http_buffer = ""
 
 func _show_menu():
 	menu_layer = CanvasLayer.new()
@@ -145,7 +238,7 @@ func _show_menu():
 	panel.add_child(start)
 
 	var footer = Label.new()
-	footer.text = "TELECOMMANDE : fleches / WASD pour piloter"
+	footer.text = "TELECOMMANDE : fleches / WASD   |   " + gamepad_url
 	footer.rect_position = Vector2(50,525)
 	footer.rect_size = Vector2(766,40)
 	footer.align = Label.ALIGN_CENTER
@@ -412,6 +505,7 @@ func _build_race_hud():
 	race_layer.add_child(hint)
 
 func _process(delta):
+	_poll_gamepad_server()
 	if not race_started:
 		return
 	race_time += delta
@@ -450,8 +544,8 @@ func _process(delta):
 func _physics_process(delta):
 	if not race_started or not kart:
 		return
-	var throttle = Input.get_action_strength("accelerate") - Input.get_action_strength("brake")
-	var steering = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	var throttle = max(Input.get_action_strength("accelerate"), float(web_controls.gas)) - max(Input.get_action_strength("brake"), float(web_controls.brake))
+	var steering = max(Input.get_action_strength("steer_right"), float(web_controls.right)) - max(Input.get_action_strength("steer_left"), float(web_controls.left))
 	speed = move_toward(speed,throttle*SPEED_MAX,ACCELERATION*delta)
 	if abs(speed) > 0.5:
 		kart.rotate_y(-steering*TURN_RATE*delta*sign(speed))
