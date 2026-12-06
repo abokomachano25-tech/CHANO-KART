@@ -533,7 +533,7 @@ func _build_player():
 	var start = route[0]
 	var direction = route[1] - start
 	kart.translation = start + Vector3(0,0.65,0)
-	kart.rotation.y = atan2(direction.x,direction.z)
+	kart.rotation.y = atan2(-direction.x,-direction.z)
 	add_child(kart)
 	_make_kart_model(kart,CHARACTERS[selected_character].color)
 	var collision = CollisionShape.new()
@@ -647,7 +647,7 @@ func _process(delta):
 		var target = a.linear_interpolate(b,blend)
 		var direction = b - a
 		bot.translation = Vector3(target.x,0.55,target.z)
-		bot.rotation.y = atan2(direction.x,direction.z)
+		bot.rotation.y = atan2(-direction.x,-direction.z)
 	if boost_timer > 0.0:
 		boost_timer = max(0.0,boost_timer-delta)
 	for item in bonus_items:
