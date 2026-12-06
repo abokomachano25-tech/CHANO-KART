@@ -45,7 +45,20 @@ const TRACKS = [
 var speed = 0.0
 var kart = null
 var camera = null
+var kart2 = null
+var camera2 = null
+var second_viewport = null
+var second_view = null
 var hud = null
+var hud2 = null
+var game_mode = 1
+var selected_character2 = 1
+var speed2 = 0.0
+var lap2 = 1
+var kart2_vertical_speed = 0.0
+var kart2_jump_previous = false
+var lap2_gate_armed = false
+var finish_player = 1
 var menu_layer = null
 var race_layer = null
 var selected_character = 0
@@ -60,8 +73,10 @@ var http_server = null
 var http_peer = null
 var http_buffer = ""
 var web_controls = {"gas":false,"brake":false,"left":false,"right":false,"jump":false}
+var web_controls2 = {"gas":false,"brake":false,"left":false,"right":false,"jump":false}
 var web_jump_previous = false
 var gamepad_last_input_ms = 0
+var gamepad2_last_input_ms = 0
 var kart_vertical_speed = 0.0
 var gamepad_url = "Manette iPhone : démarrage..."
 var boost_timer = 0.0
@@ -143,6 +158,12 @@ func _poll_gamepad_server():
 		web_controls.left = false
 		web_controls.right = false
 		web_controls.jump = false
+	if OS.get_ticks_msec() - gamepad2_last_input_ms > 650:
+		web_controls2.gas = false
+		web_controls2.brake = false
+		web_controls2.left = false
+		web_controls2.right = false
+		web_controls2.jump = false
 	var available = http_peer.get_available_bytes()
 	if available > 0:
 		var packet = http_peer.get_partial_data(available)
@@ -161,6 +182,11 @@ func _poll_gamepad_server():
 		return
 	var method = request_parts[0]
 	var route = request_parts[1]
+	var route_parts = route.split("?")
+	var route_path = route_parts[0]
+	var player_id = 1
+	if route_parts.size() > 1 and route_parts[1].find("player=2") >= 0:
+		player_id = 2
 	var content_length = 0
 	for line in lines:
 		if line.to_lower().begins_with("content-length:"):
@@ -168,7 +194,7 @@ func _poll_gamepad_server():
 	var body = http_buffer.substr(header_end + 4)
 	if body.length() < content_length:
 		return
-	if method == "GET" and route == "/":
+	if method == "GET" and route_path == "/":
 		var file = File.new()
 		if file.file_exists("res://gamepad/index.html") and file.open("res://gamepad/index.html",File.READ) == OK:
 			var page = file.get_as_text()
@@ -176,16 +202,20 @@ func _poll_gamepad_server():
 			_send_gamepad_response(200,"text/html; charset=utf-8",page)
 		else:
 			_send_gamepad_response(500,"text/plain; charset=utf-8","Page manette introuvable")
-	elif method == "POST" and route == "/input":
+	elif method == "POST" and route_path == "/input":
 		var parsed = JSON.parse(body)
 		if parsed.error == OK and typeof(parsed.result) == TYPE_DICTIONARY:
 			var values = parsed.result
-			web_controls.gas = bool(values.get("gas",false))
-			web_controls.brake = bool(values.get("brake",false))
-			web_controls.left = bool(values.get("left",false))
-			web_controls.right = bool(values.get("right",false))
-			web_controls.jump = bool(values.get("jump",false))
-			gamepad_last_input_ms = OS.get_ticks_msec()
+			var target_controls = web_controls if player_id == 1 else web_controls2
+			target_controls.gas = bool(values.get("gas",false))
+			target_controls.brake = bool(values.get("brake",false))
+			target_controls.left = bool(values.get("left",false))
+			target_controls.right = bool(values.get("right",false))
+			target_controls.jump = bool(values.get("jump",false))
+			if player_id == 1:
+				gamepad_last_input_ms = OS.get_ticks_msec()
+			else:
+				gamepad2_last_input_ms = OS.get_ticks_msec()
 		_send_gamepad_response(204,"text/plain","")
 	else:
 		_send_gamepad_response(404,"text/plain; charset=utf-8","Not found")
@@ -257,9 +287,19 @@ func _show_menu():
 	track_select.connect("item_selected",self,"_on_track_selected")
 	panel.add_child(track_select)
 
+	_menu_label("NOMBRE DE JOUEURS",Vector2(90,260),panel)
+	var mode_select = OptionButton.new()
+	mode_select.rect_position = Vector2(90,298)
+	mode_select.rect_size = Vector2(300,48)
+	mode_select.add_item("SOLO")
+	mode_select.add_item("2 JOUEURS - ECRAN PARTAGE")
+	mode_select.select(game_mode - 1)
+	mode_select.connect("item_selected",self,"_on_mode_selected")
+	panel.add_child(mode_select)
+
 	var info = Label.new()
 	info.text = "16 PILOTES  •  12 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
-	info.rect_position = Vector2(60,290)
+	info.rect_position = Vector2(60,355)
 	info.rect_size = Vector2(746,80)
 	info.align = Label.ALIGN_CENTER
 	info.add_color_override("font_color",Color(0.75,0.83,1.0))
@@ -267,7 +307,7 @@ func _show_menu():
 
 	var start = Button.new()
 	start.text = "COMMENCER LA COURSE"
-	start.rect_position = Vector2(205,405)
+	start.rect_position = Vector2(205,450)
 	start.rect_size = Vector2(456,76)
 	start.add_color_override("font_color",Color(1,1,1))
 	start.connect("pressed",self,"_start_race")
@@ -275,7 +315,7 @@ func _show_menu():
 
 	var footer = Label.new()
 	footer.text = "TELECOMMANDE : fleches / WASD   |   " + gamepad_url
-	footer.rect_position = Vector2(50,525)
+	footer.rect_position = Vector2(50,540)
 	footer.rect_size = Vector2(766,40)
 	footer.align = Label.ALIGN_CENTER
 	footer.add_color_override("font_color",Color(0.45,0.65,0.85))
@@ -297,6 +337,9 @@ func _on_character_selected(index):
 func _on_track_selected(index):
 	selected_track = index
 
+func _on_mode_selected(index):
+	game_mode = index + 1
+
 func _start_race():
 	if menu_layer:
 		menu_layer.queue_free()
@@ -306,9 +349,14 @@ func _start_race():
 	boost_timer = 0.0
 	collected_items = 0
 	lap = 1
+	lap2 = 1
 	speed = 0.0
+	speed2 = 0.0
+	finish_player = 1
 	_build_track()
 	_build_player()
+	if game_mode == 2:
+		_build_player2()
 	_build_ai()
 	_build_race_hud()
 
@@ -583,6 +631,25 @@ func _build_player():
 	kart_vertical_speed = 0.0
 	web_jump_previous = false
 
+func _build_player2():
+	kart2 = KinematicBody.new()
+	var route = _track_points()
+	var start = route[0]
+	var direction = route[1] - start
+	var side = Vector3(direction.z,0,-direction.x).normalized()
+	kart2.translation = start + side * 3.0 + Vector3(0,0.65,0)
+	kart2.rotation.y = atan2(-direction.x,-direction.z)
+	add_child(kart2)
+	_make_kart_model(kart2,CHARACTERS[selected_character2].color)
+	var collision2 = CollisionShape.new()
+	var shape2 = BoxShape.new()
+	shape2.extents = Vector3(0.95,0.55,1.35)
+	collision2.shape = shape2
+	kart2.add_child(collision2)
+	lap2_gate_armed = false
+	kart2_vertical_speed = 0.0
+	kart2_jump_previous = false
+
 func _build_ai():
 	ai_karts.clear()
 	var colors = [Color(1.0,0.22,0.08),Color(0.72,0.18,0.95),Color(0.18,0.82,0.28)]
@@ -651,16 +718,46 @@ func _build_race_hud():
 	race_layer = CanvasLayer.new()
 	add_child(race_layer)
 	hud = Label.new()
-	hud.rect_position = Vector2(25,20)
-	hud.rect_size = Vector2(900,50)
+	hud.rect_position = Vector2(25,12)
+	hud.rect_size = Vector2(900,38)
 	hud.add_color_override("font_color",Color(0.35,0.86,1.0))
 	race_layer.add_child(hud)
+	if game_mode == 2:
+		_create_second_viewport()
+		hud2 = Label.new()
+		hud2.rect_position = Vector2(25,396)
+		hud2.rect_size = Vector2(900,34)
+		hud2.add_color_override("font_color",Color(1.0,0.65,0.22))
+		race_layer.add_child(hud2)
 	var hint = Label.new()
-	hint.text = "W/HAUT : ACCELERER   S/BAS : FREINER   A-D : TOURNER   ESPACE : SAUTER"
-	hint.rect_position = Vector2(25,700)
-	hint.rect_size = Vector2(1250,35)
+	hint.text = "JOUEUR 1 : TELECOMMANDE / GAMEPAD 1" if game_mode == 1 else "JOUEUR 1 : GAMEPAD 1  |  JOUEUR 2 : GAMEPAD 2"
+	hint.rect_position = Vector2(25,735)
+	hint.rect_size = Vector2(1250,25)
 	hint.add_color_override("font_color",Color(0.9,0.9,1.0))
 	race_layer.add_child(hint)
+
+func _create_second_viewport():
+	second_viewport = Viewport.new()
+	second_viewport.size = Vector2(1366,384)
+	second_viewport.usage = Viewport.USAGE_3D
+	second_viewport.render_target_update_mode = Viewport.UPDATE_ALWAYS
+	second_viewport.world = get_viewport().world
+	add_child(second_viewport)
+	camera2 = Camera.new()
+	camera2.current = true
+	second_viewport.add_child(camera2)
+	second_view = TextureRect.new()
+	second_view.rect_position = Vector2(0,384)
+	second_view.rect_size = Vector2(1366,384)
+	second_view.texture = second_viewport.get_texture()
+	second_view.expand = true
+	second_view.stretch_mode = TextureRect.STRETCH_SCALE
+	race_layer.add_child(second_view)
+	var divider = ColorRect.new()
+	divider.rect_position = Vector2(0,381)
+	divider.rect_size = Vector2(1366,5)
+	divider.color = Color(0.1,0.75,1.0)
+	race_layer.add_child(divider)
 
 func _process(delta):
 	_poll_gamepad_server()
@@ -691,14 +788,30 @@ func _process(delta):
 		if is_instance_valid(item):
 			item.rotate_y(delta*1.8)
 	if kart and hud:
-		hud.text = "%s  |  %s  |  TOUR %d/%d  |  VITESSE %03d  |  TEMPS %02d:%02d" % [
+		hud.text = "J1 %s  |  %s  |  TOUR %d/%d  |  %03d km/h  |  %02d:%02d" % [
 			CHARACTERS[selected_character].name,TRACKS[selected_track].name,lap,TOTAL_LAPS,
 			int(abs(speed)*4.0),int(race_time/60.0),int(fposmod(race_time,60.0))
 		]
+	if game_mode == 2 and kart2 and hud2 and camera2:
+		hud2.text = "J2 %s  |  TOUR %d/%d  |  %03d km/h" % [CHARACTERS[selected_character2].name,lap2,TOTAL_LAPS,int(abs(speed2)*4.0)]
+		var camera_position = kart2.global_transform.origin + kart2.global_transform.basis.z * 11.0 + Vector3(0,7,0)
+		camera2.global_transform.origin = camera_position
+		camera2.look_at(kart2.global_transform.origin + Vector3(0,0.6,0),Vector3.UP)
 
 func _physics_process(delta):
 	if not race_started or not kart:
 		return
+	_drive_player_one(delta)
+	if game_mode == 2 and kart2:
+		_drive_player_two(delta)
+	_check_bonus_pickups()
+	_check_turbo_strips()
+	_check_ramps()
+	_update_laps()
+	if game_mode == 2:
+		_update_laps(true)
+
+func _drive_player_one(delta):
 	var throttle = max(Input.get_action_strength("accelerate"), float(web_controls.gas)) - max(Input.get_action_strength("brake"), float(web_controls.brake))
 	var steering = max(Input.get_action_strength("steer_right"), float(web_controls.right)) - max(Input.get_action_strength("steer_left"), float(web_controls.left))
 	speed = move_toward(speed,throttle*SPEED_MAX,ACCELERATION*delta)
@@ -706,8 +819,7 @@ func _physics_process(delta):
 		kart.rotate_y(-steering*TURN_RATE*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
 	var effective_speed = speed * (1.65 if boost_timer > 0.0 else 1.0)
-	var horizontal_motion = Vector3(forward.x*effective_speed,0,forward.z*effective_speed)
-	kart.move_and_slide(horizontal_motion,Vector3.UP)
+	kart.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
 	var jump_pressed = Input.is_action_pressed("jump") or web_controls.jump
 	if jump_pressed and not web_jump_previous and kart.translation.y <= 0.66:
 		kart_vertical_speed = 8.2
@@ -718,10 +830,26 @@ func _physics_process(delta):
 		if kart.translation.y <= 0.65:
 			kart.translation.y = 0.65
 			kart_vertical_speed = 0.0
-	_check_bonus_pickups()
-	_check_turbo_strips()
-	_check_ramps()
-	_update_laps()
+
+func _drive_player_two(delta):
+	var throttle = float(web_controls2.gas) - float(web_controls2.brake)
+	var steering = float(web_controls2.right) - float(web_controls2.left)
+	speed2 = move_toward(speed2,throttle*SPEED_MAX,ACCELERATION*delta)
+	if abs(speed2) > 0.5:
+		kart2.rotate_y(-steering*TURN_RATE*delta*sign(speed2))
+	var forward = -kart2.global_transform.basis.z
+	var effective_speed = speed2 * (1.65 if boost_timer > 0.0 else 1.0)
+	kart2.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
+	var jump_pressed = web_controls2.jump
+	if jump_pressed and not kart2_jump_previous and kart2.translation.y <= 0.66:
+		kart2_vertical_speed = 8.2
+	kart2_jump_previous = jump_pressed
+	if kart2.translation.y > 0.65 or kart2_vertical_speed > 0.0:
+		kart2_vertical_speed -= 18.0 * delta
+		kart2.translation.y += kart2_vertical_speed * delta
+		if kart2.translation.y <= 0.65:
+			kart2.translation.y = 0.65
+			kart2_vertical_speed = 0.0
 
 func _check_turbo_strips():
 	if turbo_cooldown > 0.0:
@@ -750,24 +878,39 @@ func _check_bonus_pickups():
 			bonus_items.erase(item)
 			break
 
-func _update_laps():
+func _update_laps(second_player = false):
 	var start = _track_points()[0]
-	var distance = Vector2(kart.translation.x-start.x,kart.translation.z-start.z).length()
-	if distance > 16.0:
-		lap_gate_armed = true
-	if lap_gate_armed and distance < 4.0 and abs(speed) > 1.0:
-		lap += 1
-		lap_gate_armed = false
-		if lap > TOTAL_LAPS:
-			_finish_race()
+	var target_kart = kart2 if second_player else kart
+	var distance = Vector2(target_kart.translation.x-start.x,target_kart.translation.z-start.z).length()
+	if second_player:
+		if distance > 16.0:
+			lap2_gate_armed = true
+		if lap2_gate_armed and distance < 4.0 and abs(speed2) > 1.0:
+			lap2 += 1
+			lap2_gate_armed = false
+			if lap2 > TOTAL_LAPS:
+				_finish_race(2)
+	else:
+		if distance > 16.0:
+			lap_gate_armed = true
+		if lap_gate_armed and distance < 4.0 and abs(speed) > 1.0:
+			lap += 1
+			lap_gate_armed = false
+			if lap > TOTAL_LAPS:
+				_finish_race(1)
 	last_player_z = kart.translation.z
 
-func _finish_race():
+func _finish_race(winner = 1):
+	if not race_started:
+		return
 	race_started = false
+	finish_player = winner
 	speed = 0.0
+	speed2 = 0.0
+	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
 	var result = Label.new()
-	result.text = "COURSE TERMINEE !\n%s\nBonus ramasses : %d\nTemps : %02d:%02d" % [
-		CHARACTERS[selected_character].name,collected_items,int(race_time/60.0),int(fposmod(race_time,60.0))
+	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\nTemps : %02d:%02d" % [
+		winner_name,collected_items,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
 	result.rect_position = Vector2(350,230)
 	result.rect_size = Vector2(666,220)
@@ -789,6 +932,14 @@ func _return_to_menu():
 	if kart:
 		kart.queue_free()
 		kart = null
+	if kart2:
+		kart2.queue_free()
+		kart2 = null
+	if second_viewport:
+		second_viewport.queue_free()
+		second_viewport = null
+		second_view = null
+		camera2 = null
 	for bot in ai_karts:
 		bot.queue_free()
 	ai_karts.clear()
