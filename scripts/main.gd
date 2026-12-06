@@ -39,7 +39,13 @@ const TRACKS = [
 	{"name":"CANDY CANYON", "desc":"Falaises pastel et virages sucrés", "ground":Color(0.48,0.22,0.40), "road":Color(0.25,0.16,0.25), "accent":Color(1.0,0.42,0.72), "prop":2},
 	{"name":"SKY TEMPLE", "desc":"Ruines anciennes dans les hauteurs", "ground":Color(0.28,0.30,0.38), "road":Color(0.19,0.20,0.25), "accent":Color(1.0,0.78,0.38), "prop":3},
 	{"name":"TOXIC SWAMP", "desc":"Marécage lumineux et brume verte", "ground":Color(0.10,0.20,0.12), "road":Color(0.14,0.18,0.14), "accent":Color(0.52,1.0,0.12), "prop":3},
-	{"name":"COSMIC RING", "desc":"Circuit spatial aux couleurs galactiques", "ground":Color(0.035,0.025,0.12), "road":Color(0.12,0.10,0.22), "accent":Color(0.65,0.28,1.0), "prop":0}
+	{"name":"COSMIC RING", "desc":"Circuit spatial aux couleurs galactiques", "ground":Color(0.035,0.025,0.12), "road":Color(0.12,0.10,0.22), "accent":Color(0.65,0.28,1.0), "prop":0},
+	{"name":"TOYBOX TORNADO", "desc":"Jouets geants, cubes colores et virages en zigzag", "ground":Color(0.22,0.30,0.42), "road":Color(0.18,0.16,0.24), "accent":Color(1.0,0.28,0.52), "prop":6},
+	{"name":"UPSIDE-DOWN METRO", "desc":"Ville renversee avec tours suspendues et rues impossibles", "ground":Color(0.10,0.12,0.22), "road":Color(0.16,0.17,0.25), "accent":Color(0.22,0.92,1.0), "prop":7},
+	{"name":"MUSHROOM CLOUDS", "desc":"Foret de champignons geants et ilots pastel", "ground":Color(0.18,0.30,0.22), "road":Color(0.18,0.20,0.19), "accent":Color(1.0,0.45,0.72), "prop":8},
+	{"name":"CLOCKWORK CARNIVAL", "desc":"Grande fete foraine mecanique et horloges geantes", "ground":Color(0.24,0.12,0.24), "road":Color(0.19,0.16,0.22), "accent":Color(1.0,0.72,0.18), "prop":9},
+	{"name":"BUBBLE PLANET", "desc":"Planete de bulles geantes et plateformes flottantes", "ground":Color(0.08,0.18,0.34), "road":Color(0.14,0.20,0.31), "accent":Color(0.35,0.92,1.0), "prop":10},
+	{"name":"MIRROR MAZE", "desc":"Labyrinthe de miroirs et couloirs lumineux", "ground":Color(0.12,0.12,0.20), "road":Color(0.17,0.17,0.24), "accent":Color(0.88,0.55,1.0), "prop":11}
 ]
 
 var speed = 0.0
@@ -805,6 +811,20 @@ func _track_points():
 			return [Vector3(-38,0,-30),Vector3(38,0,-30),Vector3(38,0,0),Vector3(10,0,0),Vector3(10,0,30),Vector3(-38,0,30),Vector3(-38,0,0)]
 		10:
 			return [Vector3(-40,0,-28),Vector3(0,0,-35),Vector3(40,0,-22),Vector3(25,0,0),Vector3(40,0,28),Vector3(-5,0,34),Vector3(-42,0,12)]
+		11:
+			return [Vector3(-38,0,-28),Vector3(25,0,-34),Vector3(42,0,-5),Vector3(15,0,8),Vector3(38,0,30),Vector3(-22,0,34),Vector3(-42,0,4)]
+		12:
+			return [Vector3(-40,0,-30),Vector3(-12,0,-34),Vector3(8,0,-18),Vector3(38,0,-28),Vector3(42,0,8),Vector3(12,0,28),Vector3(-18,0,12),Vector3(-42,0,30)]
+		13:
+			return [Vector3(-40,0,-30),Vector3(0,0,-36),Vector3(40,0,-26),Vector3(30,0,-4),Vector3(5,0,-2),Vector3(5,0,22),Vector3(40,0,30),Vector3(-35,0,32)]
+		14:
+			return [Vector3(-40,0,-28),Vector3(-10,0,-36),Vector3(25,0,-28),Vector3(42,0,-5),Vector3(18,0,8),Vector3(40,0,30),Vector3(-5,0,34),Vector3(-42,0,8)]
+		15:
+			return [Vector3(-40,0,-30),Vector3(18,0,-34),Vector3(42,0,-10),Vector3(18,0,0),Vector3(42,0,26),Vector3(-8,0,34),Vector3(-42,0,12)]
+		16:
+			return [Vector3(-40,0,-28),Vector3(-5,0,-35),Vector3(35,0,-28),Vector3(42,0,0),Vector3(10,0,5),Vector3(35,0,30),Vector3(-10,0,35),Vector3(-42,0,8)]
+		17:
+			return [Vector3(-40,0,-30),Vector3(5,0,-35),Vector3(40,0,-20),Vector3(20,0,0),Vector3(42,0,28),Vector3(-5,0,34),Vector3(-42,0,12)]
 		_:
 			return [Vector3(-38,0,-28),Vector3(25,0,-34),Vector3(42,0,-5),Vector3(15,0,8),Vector3(38,0,30),Vector3(-22,0,34),Vector3(-42,0,4)]
 
@@ -951,8 +971,58 @@ func _add_track_landmarks(kind,accent_color):
 				_add_tree(Vector3(x,0,z),accent_color)
 			elif kind == 4:
 				_add_mountain(Vector3(x,0,z),accent_color,8.0 + float(n % 2) * 3.0)
-			else:
+			elif kind == 5:
 				_add_cactus(Vector3(x,0,z),accent_color)
+			elif kind == 6:
+				_add_box(Vector3(x,2.5,z),Vector3(5,5,5),_material(accent_color.darkened(0.15)))
+				_add_box(Vector3(x+3.5,5.5,z-2),Vector3(3,11,3),_material(accent_color.lightened(0.18)))
+			elif kind == 7:
+				_add_box(Vector3(x,8,z),Vector3(5,16,5),_material(accent_color.darkened(0.25)))
+				_add_box(Vector3(x,16.4,z),Vector3(7,0.7,7),_material(accent_color))
+				_add_box(Vector3(x,0.8,z),Vector3(3,1.6,3),_material(accent_color.lightened(0.25)))
+			elif kind == 8:
+				var stem = MeshInstance.new()
+				var stem_mesh = CylinderMesh.new()
+				stem_mesh.top_radius = 0.9
+				stem_mesh.bottom_radius = 1.25
+				stem_mesh.height = 6.0
+				stem.mesh = stem_mesh
+				stem.translation = Vector3(x,3,z)
+				stem.material_override = _material(Color(0.88,0.78,0.58))
+				add_child(stem)
+				var cap = MeshInstance.new()
+				var cap_mesh = SphereMesh.new()
+				cap_mesh.radius = 4.2
+				cap_mesh.height = 3.0
+				cap.mesh = cap_mesh
+				cap.translation = Vector3(x,6.8,z)
+				cap.material_override = _material(accent_color)
+				add_child(cap)
+			elif kind == 9:
+				var clock = MeshInstance.new()
+				var clock_mesh = CylinderMesh.new()
+				clock_mesh.top_radius = 4.0
+				clock_mesh.bottom_radius = 4.0
+				clock_mesh.height = 0.8
+				clock.mesh = clock_mesh
+				clock.translation = Vector3(x,7,z)
+				clock.rotation_degrees.x = 90
+				clock.material_override = _material(accent_color.darkened(0.25))
+				add_child(clock)
+				_add_box(Vector3(x,7,z-2.0),Vector3(0.35,0.35,3.4),_material(Color(1.0,0.9,0.55)))
+			elif kind == 10:
+				for bubble_index in range(3):
+					var bubble = MeshInstance.new()
+					var bubble_mesh = SphereMesh.new()
+					bubble_mesh.radius = 2.2 + float(bubble_index)*0.8
+					bubble_mesh.height = bubble_mesh.radius*2.0
+					bubble.mesh = bubble_mesh
+					bubble.translation = Vector3(x+float(bubble_index)*2.5,3.0+float(bubble_index)*2.0,z)
+					bubble.material_override = _material(accent_color.lightened(float(bubble_index)*0.08))
+					add_child(bubble)
+			elif kind == 11:
+				for panel_index in range(3):
+					_add_box(Vector3(x+float(panel_index)*2.0,3.0,z),Vector3(0.35,6.0,4.5),_material(accent_color.lightened(float(panel_index)*0.12)))
 
 func _add_palm(pos,color):
 	var trunk = MeshInstance.new()
