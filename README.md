@@ -54,6 +54,14 @@ Le projet vise plusieurs générations de téléviseurs Android TV, et pas un se
 
 **Limite de compatibilité :** aucun APK ne peut garantir le fonctionnement sur absolument toutes les télévisions. Le téléviseur doit disposer d'Android TV/Android compatible, d'un processeur ARM pris en charge et d'un pilote graphique acceptant OpenGL ES 2.0. Les appareils très anciens ou fortement modifiés devront être testés séparément. La compatibilité réelle doit être validée sur plusieurs marques et résolutions.
 
+### Carrière et records locaux
+
+- Statistiques de carrière sauvegardées sur l'appareil : courses terminées, victoires et podiums.
+- Meilleur temps personnel enregistré séparément pour chacun des 18 circuits.
+- Nouveau record signalé à la fin de la course ; le temps est conservé entre les sessions et après redémarrage.
+- En écran partagé, le meilleur temps des deux joueurs est pris en compte pour le record local du circuit.
+- Les données restent hors ligne dans le fichier de sauvegarde local du jeu.
+
 ### Profils matériels et objectif de taille
 
 La priorité est d'ajouter des ressources de jeu réelles (textures, modèles, effets sonores et musiques originaux) pour enrichir le contenu. L'objectif de taille APK est **au moins 85 Mo**, sans fichiers de remplissage artificiels. La taille seule ne prouve ni la qualité ni la compatibilité : chaque ajout doit rester optimisé pour les téléviseurs avec peu de RAM.
