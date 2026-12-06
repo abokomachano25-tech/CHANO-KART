@@ -122,6 +122,14 @@ var coin_items = []
 var projectiles = []
 var item_traps = []
 var collected_coins = 0
+var item_inventory = [0,0,0,0,0,0,0,0,0,0,0]
+var shop_layer = null
+var shop_coin_label = null
+var shop_item_labels = []
+var shop_item_buttons = []
+const SHOP_ITEM_COSTS = [0,0,0,0,0,0,120,150,180,200,100]
+const SHOP_ITEM_NAMES = ["","","","","","","SURBOOST","SUPER BOUCLIER","ONDE DE CHOC","REPARATION EXPRESS","BONUS DE PIECES"]
+const SHOP_ITEM_DESCRIPTIONS = ["","","","","","","Grande accélération temporaire","Protection renforcée pendant 8 secondes","Repousse et ralentit les concurrents proches","Récupère immédiatement de la vitesse","Ajoute 3 pièces à ta récompense"]
 
 func _ready():
 	_load_progress()
@@ -359,11 +367,17 @@ func _show_menu():
 	panel.add_child(start)
 
 	var garage_button = Button.new()
-	garage_button.text = "GARAGE CHANO  -  AMELIORER MES KARTS"
+	garage_button.text = "GARAGE"
 	garage_button.rect_position = Vector2(205,535)
-	garage_button.rect_size = Vector2(456,54)
+	garage_button.rect_size = Vector2(215,54)
 	garage_button.connect("pressed",self,"_open_garage")
 	panel.add_child(garage_button)
+	var shop_button = Button.new()
+	shop_button.text = "BOUTIQUE OBJETS"
+	shop_button.rect_position = Vector2(445,535)
+	shop_button.rect_size = Vector2(215,54)
+	shop_button.connect("pressed",self,"_open_item_shop")
+	panel.add_child(shop_button)
 
 	var footer = Label.new()
 	footer.text = "TELECOMMANDE : fleches / WASD   |   " + gamepad_url
@@ -400,6 +414,7 @@ func _load_progress():
 		turbo_level = int(save.get_value("upgrades","turbo",0))
 		handling_level = int(save.get_value("upgrades","handling",0))
 		kart_paint_index = int(save.get_value("garage","paint",-1))
+		item_inventory = save.get_value("shop","inventory",item_inventory)
 
 func _save_progress():
 	var save = ConfigFile.new()
@@ -408,6 +423,7 @@ func _save_progress():
 	save.set_value("upgrades","turbo",turbo_level)
 	save.set_value("upgrades","handling",handling_level)
 	save.set_value("garage","paint",kart_paint_index)
+	save.set_value("shop","inventory",item_inventory)
 	save.save("user://chano_kart_save.cfg")
 
 func _upgrade_cost(level):
@@ -544,6 +560,86 @@ func _buy_upgrade(kind):
 func _on_paint_selected(index):
 	kart_paint_index = index - 1
 	_save_progress()
+
+func _open_item_shop():
+	if menu_layer:
+		menu_layer.queue_free()
+		menu_layer = null
+	shop_layer = CanvasLayer.new()
+	add_child(shop_layer)
+	var panel = Panel.new()
+	panel.rect_position = Vector2(183,55)
+	panel.rect_size = Vector2(1000,650)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.045,0.10,0.98)
+	style.border_color = Color(0.85,0.35,1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(18)
+	panel.add_stylebox_override("panel",style)
+	shop_layer.add_child(panel)
+	var title = Label.new()
+	title.text = "BOUTIQUE CHANO - OBJETS SPECIAUX"
+	title.rect_position = Vector2(0,18)
+	title.rect_size = Vector2(1000,52)
+	title.align = Label.ALIGN_CENTER
+	title.add_color_override("font_color",Color(0.85,0.45,1.0))
+	panel.add_child(title)
+	shop_coin_label = Label.new()
+	shop_coin_label.rect_position = Vector2(70,75)
+	shop_coin_label.rect_size = Vector2(860,32)
+	shop_coin_label.align = Label.ALIGN_CENTER
+	shop_coin_label.add_color_override("font_color",Color(1.0,0.78,0.18))
+	panel.add_child(shop_coin_label)
+	shop_item_labels.clear()
+	shop_item_buttons.clear()
+	for item_id in range(6,11):
+		var y = 125 + (item_id-6)*78
+		var label = Label.new()
+		label.rect_position = Vector2(55,y)
+		label.rect_size = Vector2(650,64)
+		label.add_color_override("font_color",Color(0.9,0.93,1.0))
+		panel.add_child(label)
+		var button = Button.new()
+		button.rect_position = Vector2(735,y+5)
+		button.rect_size = Vector2(205,48)
+		button.connect("pressed",self,"_buy_shop_item",[item_id])
+		panel.add_child(button)
+		shop_item_labels.append(label)
+		shop_item_buttons.append(button)
+	var back = Button.new()
+	back.text = "RETOUR AU MENU"
+	back.rect_position = Vector2(325,535)
+	back.rect_size = Vector2(350,62)
+	back.connect("pressed",self,"_close_item_shop")
+	panel.add_child(back)
+	_refresh_item_shop()
+
+func _refresh_item_shop():
+	if shop_layer == null:
+		return
+	shop_coin_label.text = "PORTE-MONNAIE : %d PIECES" % wallet_coins
+	for index in range(5):
+		var item_id = index + 6
+		shop_item_labels[index].text = "%s\n%s  |  EN STOCK : %d" % [SHOP_ITEM_NAMES[item_id],SHOP_ITEM_DESCRIPTIONS[item_id],item_inventory[item_id]]
+		shop_item_buttons[index].text = "ACHETER - %d" % SHOP_ITEM_COSTS[item_id]
+		shop_item_buttons[index].disabled = wallet_coins < SHOP_ITEM_COSTS[item_id]
+
+func _buy_shop_item(item_id):
+	if item_id < 6 or item_id > 10:
+		return
+	var cost = SHOP_ITEM_COSTS[item_id]
+	if wallet_coins < cost:
+		return
+	wallet_coins -= cost
+	item_inventory[item_id] += 1
+	_save_progress()
+	_refresh_item_shop()
+
+func _close_item_shop():
+	if shop_layer:
+		shop_layer.queue_free()
+		shop_layer = null
+	_show_menu()
 
 func _close_garage():
 	if garage_layer:
@@ -1249,12 +1345,18 @@ func _check_ai_collisions():
 func _check_item_buttons():
 	var use1 = Input.is_action_just_pressed("use_item") or (web_controls.item and not web_item_previous)
 	var use2 = web_controls2.item and not web_item2_previous
-	if use1 and held_item > 0:
-		_apply_item(1,held_item)
-		held_item = 0
-	if game_mode == 2 and use2 and held_item2 > 0:
-		_apply_item(2,held_item2)
-		held_item2 = 0
+	if use1:
+		if held_item == 0:
+			held_item = _take_shop_item()
+		if held_item > 0:
+			_apply_item(1,held_item)
+			held_item = 0
+	if game_mode == 2 and use2:
+		if held_item2 == 0:
+			held_item2 = _take_shop_item()
+		if held_item2 > 0:
+			_apply_item(2,held_item2)
+			held_item2 = 0
 	web_item_previous = web_controls.item
 	web_item2_previous = web_controls2.item
 
@@ -1283,6 +1385,40 @@ func _apply_item(player_id,item_id):
 		_launch_energy_orb(player_id,source_kart)
 	elif item_id == 5:
 		_drop_item_trap(player_id,source_kart)
+	elif item_id == 6:
+		if player_id == 1:
+			boost_timer = max(boost_timer,4.8)
+		else:
+			boost_timer2 = max(boost_timer2,4.8)
+	elif item_id == 7:
+		if player_id == 1:
+			shield_timer = 8.0
+		else:
+			shield_timer2 = 8.0
+	elif item_id == 8:
+		for bot in ai_karts:
+			if is_instance_valid(bot) and bot.global_transform.origin.distance_to(source_kart.global_transform.origin) < 22.0:
+				ai_slow_timer = max(ai_slow_timer,3.5)
+		if game_mode == 2:
+			if player_id == 1 and kart2 and kart2.global_transform.origin.distance_to(source_kart.global_transform.origin) < 22.0 and shield_timer2 <= 0.0:
+				speed2 = max(0.0,speed2-9.0)
+			elif player_id == 2 and kart and kart.global_transform.origin.distance_to(source_kart.global_transform.origin) < 22.0 and shield_timer <= 0.0:
+				speed = max(0.0,speed-9.0)
+	elif item_id == 9:
+		if player_id == 1:
+			speed = max(speed,12.0)
+		else:
+			speed2 = max(speed2,12.0)
+	elif item_id == 10:
+		collected_coins += 3
+
+func _take_shop_item():
+	for item_id in range(6,11):
+		if item_inventory[item_id] > 0:
+			item_inventory[item_id] -= 1
+			_save_progress()
+			return item_id
+	return 0
 
 func _launch_energy_orb(player_id,source_kart):
 	var orb = MeshInstance.new()
