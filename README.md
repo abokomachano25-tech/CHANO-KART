@@ -4,18 +4,18 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 
 ## Contenu actuel du prototype
 
-- **30 pilotes originaux** avec couleurs et profils distincts.
+- **30 pilotes originaux** avec couleurs, crêtes de casque et protections latérales personnalisées.
 - **Grand Prix hors ligne de six courses** : enchaînement de six circuits, points cumulés entre les courses et bonus de 100 pièces à la fin de la coupe. En mode deux joueurs, les points sont attribués selon le vainqueur de chaque course.
 - **Difficulté des adversaires IA** : facile, normale ou expert, avec vitesse adaptée.
 - **Classement de course** : progression comparée des deux joueurs et des sept IA maximum, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
-- **30 circuits originaux** avec tracés fermés et virages différents, avec des tracés distincts, dont les pistes spéciales TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE, ainsi que 12 nouveaux environnements.
+- **30 circuits originaux** avec tracés fermés, bordures latérales colorées, pointillés centraux et virages distincts, dont les pistes spéciales TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE, ainsi que 12 nouveaux environnements.
 - Sept adversaires IA en solo (six en écran partagé), qui suivent le tracé, changent de trajectoire, tentent des dépassements et varient leur allure.
 - IA améliorées : lignes de course décalées pour tenter des dépassements entre adversaires et rattrapage très léger selon l'écart avec les joueurs, sans téléportation.
 - Événements bonus temporisés sur le circuit : un orbe apparaît pendant un court instant et offre un turbo ainsi que des pièces au premier joueur qui l'attrape.
 - Raccourcis secrets sur certains circuits : ils déclenchent un mini-turbo et donnent des pièces lorsqu'un pilote les emprunte.
 - Écran de résultats avec animation d'arrivée et présentation du podium.
-- Karts et pilotes 3D stylisés à partir de primitives légères.
+- 30 carrosseries de kart aux dimensions différentes, avec accessoires visuels, pilotes et casques personnalisés, construits avec des primitives 3D légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
 - Bandes turbo, rampes de saut, pièces à ramasser et capsules donnant un objet aléatoire.
