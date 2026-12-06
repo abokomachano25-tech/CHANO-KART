@@ -1439,11 +1439,19 @@ func _process(delta):
 	race_time += delta
 	_update_projectiles(delta)
 	_update_item_traps(delta)
+	# Progression humaine utilisée pour ajuster légèrement le rythme des IA.
+	var human_progress = _kart_route_progress(kart,lap)
+	if game_mode == 2 and kart2:
+		human_progress = max(human_progress,_kart_route_progress(kart2,lap2))
 	for i in range(ai_karts.size()):
 		var bot = ai_karts[i]
 		var route = bot.get_meta("route_points")
+		var current_progress = float(bot.get_meta("total_progress"))
+		var gap = human_progress - current_progress
+		# Rattrapage discret : les IA restent compétitives sans téléportation.
+		var catchup = 1.07 if gap > 5.0 else (0.95 if gap < -7.0 else 1.0)
 		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * (1.0 + 0.07*sin(race_time*0.55+float(i)*2.0))
-		var total_progress = float(bot.get_meta("total_progress")) + delta * float(bot.get_meta("speed")) * skill_variation
+		var total_progress = current_progress + delta * float(bot.get_meta("speed")) * skill_variation * catchup
 		bot.set_meta("total_progress",total_progress)
 		var phase = fposmod(total_progress,float(route.size()))
 		bot.set_meta("phase",phase)
@@ -1454,7 +1462,16 @@ func _process(delta):
 		var target = a.linear_interpolate(b,blend)
 		var direction = b - a
 		var side = Vector3(direction.z,0,-direction.x).normalized()
-		target += side * sin(phase*1.8+float(i)*2.1) * 1.25
+		# Les adversaires choisissent une ligne différente pour se dépasser.
+		var lane_offset = sin(phase*1.8+float(i)*2.1) * 1.15
+		for other_index in range(ai_karts.size()):
+			if other_index == i:
+				continue
+			var other_bot = ai_karts[other_index]
+			if is_instance_valid(other_bot) and bot.translation.distance_to(other_bot.translation) < 5.0:
+				lane_offset += -1.35 if i < other_index else 1.35
+		lane_offset = clamp(lane_offset,-2.5,2.5)
+		target += side * lane_offset
 		bot.translation = Vector3(target.x,0.55,target.z)
 		bot.rotation.y = atan2(-direction.x,-direction.z)
 	if boost_timer > 0.0:
