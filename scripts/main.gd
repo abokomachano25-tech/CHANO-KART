@@ -322,18 +322,63 @@ func _build_track():
 
 	var road = _material(track.road)
 	var accent = _material(track.accent)
-	_add_box(Vector3(0,-0.02,-TRACK_HALF_Z),Vector3(TRACK_HALF_X*2,0.25,ROAD_WIDTH),road)
-	_add_box(Vector3(0,-0.02,TRACK_HALF_Z),Vector3(TRACK_HALF_X*2,0.25,ROAD_WIDTH),road)
-	_add_box(Vector3(-TRACK_HALF_X,-0.02,0),Vector3(ROAD_WIDTH,0.25,TRACK_HALF_Z*2),road)
-	_add_box(Vector3(TRACK_HALF_X,-0.02,0),Vector3(ROAD_WIDTH,0.25,TRACK_HALF_Z*2),road)
-	_add_box(Vector3(0,0.13,-TRACK_HALF_Z),Vector3(TRACK_HALF_X*2,0.10,0.35),accent)
-	_add_box(Vector3(0,0.13,TRACK_HALF_Z),Vector3(TRACK_HALF_X*2,0.10,0.35),accent)
-	_add_box(Vector3(-TRACK_HALF_X,0.13,0),Vector3(0.35,0.10,TRACK_HALF_Z*2),accent)
-	_add_box(Vector3(TRACK_HALF_X,0.13,0),Vector3(0.35,0.10,TRACK_HALF_Z*2),accent)
-	_add_box(Vector3(0,0.15,-TRACK_HALF_Z),Vector3(0.55,0.12,ROAD_WIDTH-0.5),_material(Color(1,1,1)))
+	_build_track_route(road,accent)
 	_add_scenery(track.prop,track.accent)
 	_add_track_landmarks(track.prop,track.accent)
 	_add_race_features(track.accent)
+
+func _track_points():
+	# Chaque circuit possède son propre tracé fermé, pas seulement une palette différente.
+	match selected_track:
+		0:
+			return [Vector3(-32,0,-30),Vector3(20,0,-34),Vector3(43,0,-18),Vector3(39,0,22),Vector3(12,0,34),Vector3(-30,0,29),Vector3(-44,0,5)]
+		1:
+			return [Vector3(-38,0,-30),Vector3(0,0,-30),Vector3(38,0,-30),Vector3(38,0,-8),Vector3(12,0,-8),Vector3(12,0,12),Vector3(38,0,12),Vector3(38,0,32),Vector3(-38,0,32)]
+		2:
+			return [Vector3(-38,0,-30),Vector3(5,0,-30),Vector3(40,0,-8),Vector3(22,0,2),Vector3(40,0,28),Vector3(-8,0,30),Vector3(-42,0,8)]
+		3:
+			return [Vector3(-38,0,-28),Vector3(-12,0,-36),Vector3(20,0,-28),Vector3(40,0,-8),Vector3(25,0,12),Vector3(38,0,30),Vector3(0,0,36),Vector3(-40,0,18)]
+		4:
+			return [Vector3(-38,0,-30),Vector3(20,0,-34),Vector3(42,0,-12),Vector3(25,0,4),Vector3(42,0,27),Vector3(-18,0,34),Vector3(-42,0,10)]
+		5:
+			return [Vector3(-40,0,-30),Vector3(35,0,-30),Vector3(42,0,-5),Vector3(10,0,-5),Vector3(10,0,24),Vector3(40,0,30),Vector3(-40,0,30)]
+		6:
+			return [Vector3(-38,0,-30),Vector3(-5,0,-35),Vector3(35,0,-25),Vector3(40,0,0),Vector3(5,0,5),Vector3(-35,0,28),Vector3(10,0,35)]
+		7:
+			return [Vector3(-40,0,-28),Vector3(30,0,-32),Vector3(42,0,-5),Vector3(20,0,8),Vector3(42,0,30),Vector3(-25,0,30),Vector3(-42,0,5)]
+		8:
+			return [Vector3(-40,0,-30),Vector3(-5,0,-35),Vector3(38,0,-22),Vector3(20,0,0),Vector3(40,0,28),Vector3(-8,0,35),Vector3(-42,0,10)]
+		9:
+			return [Vector3(-38,0,-30),Vector3(38,0,-30),Vector3(38,0,0),Vector3(10,0,0),Vector3(10,0,30),Vector3(-38,0,30),Vector3(-38,0,0)]
+		10:
+			return [Vector3(-40,0,-28),Vector3(0,0,-35),Vector3(40,0,-22),Vector3(25,0,0),Vector3(40,0,28),Vector3(-5,0,34),Vector3(-42,0,12)]
+		_:
+			return [Vector3(-38,0,-28),Vector3(25,0,-34),Vector3(42,0,-5),Vector3(15,0,8),Vector3(38,0,30),Vector3(-22,0,34),Vector3(-42,0,4)]
+
+func _build_track_route(road,accent):
+	var points = _track_points()
+	for i in range(points.size()):
+		var a = points[i]
+		var b = points[(i+1) % points.size()]
+		var delta = b - a
+		var segment = MeshInstance.new()
+		var mesh = CubeMesh.new()
+		mesh.size = Vector3(ROAD_WIDTH,0.25,delta.length()+ROAD_WIDTH*0.35)
+		segment.mesh = mesh
+		segment.translation = (a+b)*0.5 + Vector3(0,-0.02,0)
+		segment.rotation.y = atan2(delta.x,delta.z)
+		segment.material_override = road
+		add_child(segment)
+	var start = points[0]
+	var direction = points[1] - start
+	var line = MeshInstance.new()
+	var line_mesh = CubeMesh.new()
+	line_mesh.size = Vector3(ROAD_WIDTH-0.6,0.12,0.55)
+	line.mesh = line_mesh
+	line.translation = start + Vector3(0,0.15,0)
+	line.rotation.y = atan2(direction.x,direction.z)
+	line.material_override = _material(Color(1,1,1))
+	add_child(line)
 
 func _add_race_features(accent_color):
 	var turbo_material = _material(accent_color.lightened(0.25))
@@ -469,7 +514,11 @@ func _add_cactus(pos,color):
 
 func _build_player():
 	kart = KinematicBody.new()
-	kart.translation = Vector3(0,0.65,TRACK_HALF_Z-5)
+	var route = _track_points()
+	var start = route[0]
+	var direction = route[1] - start
+	kart.translation = start + Vector3(0,0.65,0)
+	kart.rotation.y = atan2(direction.x,direction.z)
 	add_child(kart)
 	_make_kart_model(kart,CHARACTERS[selected_character].color)
 	var collision = CollisionShape.new()
@@ -484,16 +533,20 @@ func _build_player():
 	kart.add_child(camera)
 	last_player_z = kart.translation.z
 	lap_gate_armed = false
+	kart_vertical_speed = 0.0
+	web_jump_previous = false
 
 func _build_ai():
 	ai_karts.clear()
 	var colors = [Color(1.0,0.22,0.08),Color(0.72,0.18,0.95),Color(0.18,0.82,0.28)]
+	var route = _track_points()
 	for i in range(3):
 		var bot = Spatial.new()
 		add_child(bot)
 		_make_kart_model(bot,colors[i])
-		bot.set_meta("phase",float(i)*0.13)
-		bot.set_meta("speed",0.48 + float(i)*0.035)
+		bot.set_meta("phase",float(i)*0.16)
+		bot.set_meta("speed",0.42 + float(i)*0.045)
+		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
 func _make_kart_model(parent,color):
@@ -569,30 +622,17 @@ func _process(delta):
 	race_time += delta
 	for i in range(ai_karts.size()):
 		var bot = ai_karts[i]
-		var phase = float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed"))
+		var route = bot.get_meta("route_points")
+		var phase = fposmod(float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed")),float(route.size()))
 		bot.set_meta("phase",phase)
-		var p = fposmod(phase,4.0)
-		var x = 0.0
-		var z = 0.0
-		var rot = 0.0
-		if p < 1.0:
-			x = lerp(-TRACK_HALF_X+8,TRACK_HALF_X-8,p)
-			z = -TRACK_HALF_Z
-			rot = 0.0
-		elif p < 2.0:
-			x = TRACK_HALF_X
-			z = lerp(-TRACK_HALF_Z,TRACK_HALF_Z,p-1.0)
-			rot = PI/2.0
-		elif p < 3.0:
-			x = lerp(TRACK_HALF_X-8,-TRACK_HALF_X+8,p-2.0)
-			z = TRACK_HALF_Z
-			rot = PI
-		else:
-			x = -TRACK_HALF_X
-			z = lerp(TRACK_HALF_Z,-TRACK_HALF_Z,p-3.0)
-			rot = -PI/2.0
-		bot.translation = Vector3(x,0.55,z)
-		bot.rotation.y = rot
+		var index = int(floor(phase))
+		var blend = phase - float(index)
+		var a = route[index]
+		var b = route[(index+1) % route.size()]
+		var target = a.linear_interpolate(b,blend)
+		var direction = b - a
+		bot.translation = Vector3(target.x,0.55,target.z)
+		bot.rotation.y = atan2(direction.x,direction.z)
 	if boost_timer > 0.0:
 		boost_timer = max(0.0,boost_timer-delta)
 	for item in bonus_items:
@@ -639,15 +679,16 @@ func _check_bonus_pickups():
 			break
 
 func _update_laps():
-	var z = kart.translation.z
-	if z < -TRACK_HALF_Z + 3:
+	var start = _track_points()[0]
+	var distance = Vector2(kart.translation.x-start.x,kart.translation.z-start.z).length()
+	if distance > 16.0:
 		lap_gate_armed = true
-	if lap_gate_armed and last_player_z < TRACK_HALF_Z-8 and z >= TRACK_HALF_Z-8:
+	if lap_gate_armed and distance < 4.0 and abs(speed) > 1.0:
 		lap += 1
 		lap_gate_armed = false
 		if lap > TOTAL_LAPS:
 			_finish_race()
-	last_player_z = z
+	last_player_z = kart.translation.z
 
 func _finish_race():
 	race_started = false
