@@ -1315,13 +1315,22 @@ func _make_kart_model(parent,color,body_style = 0):
 			wheel.material_override = _material(Color(0.025,0.025,0.035))
 			parent.add_child(wheel)
 	if int(body_style) == 1 or int(body_style) == 3:
-		_add_box(Vector3(0,0.72,1.05),Vector3(1.8,0.12,0.28),_material(color.darkened(0.3)))
-		_add_box(Vector3(0,0.95,1.18),Vector3(1.45,0.12,0.18),_material(color.lightened(0.2)))
+		_add_kart_box(parent,Vector3(0,0.72,1.05),Vector3(1.8,0.12,0.28),_material(color.darkened(0.3)))
+		_add_kart_box(parent,Vector3(0,0.95,1.18),Vector3(1.45,0.12,0.18),_material(color.lightened(0.2)))
 	elif int(body_style) == 2:
-		_add_box(Vector3(0,0.68,1.0),Vector3(2.1,0.22,0.45),_material(color.darkened(0.28)))
+		_add_kart_box(parent,Vector3(0,0.68,1.0),Vector3(2.1,0.22,0.45),_material(color.darkened(0.28)))
 	elif int(body_style) == 4:
 		for x in [-1.05,1.05]:
-			_add_box(Vector3(x,0.18,0.05),Vector3(0.22,0.35,1.9),_material(color.lightened(0.12)))
+			_add_kart_box(parent,Vector3(x,0.18,0.05),Vector3(0.22,0.35,1.9),_material(color.lightened(0.12)))
+
+func _add_kart_box(parent,pos,size,mat):
+	var piece = MeshInstance.new()
+	var mesh = CubeMesh.new()
+	mesh.size = size
+	piece.mesh = mesh
+	piece.translation = pos
+	piece.material_override = mat
+	parent.add_child(piece)
 
 func _add_upgrade_visuals(parent):
 	if engine_level > 0:
