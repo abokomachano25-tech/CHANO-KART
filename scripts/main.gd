@@ -1603,6 +1603,45 @@ func _make_kart_model(parent,color,body_style = 0,pilot_index = 0):
 		chest_band.translation = Vector3(0,0.60,-0.30)
 		chest_band.material_override = _material(Color(0.035,0.055,0.10) if outfit_index == 2 else color.lightened(0.52))
 		parent.add_child(chest_band)
+		if outfit_index == 1:
+			var racing_stripe = MeshInstance.new()
+			var stripe_mesh = CubeMesh.new()
+			stripe_mesh.size = Vector3(0.09,0.34,0.045)
+			racing_stripe.mesh = stripe_mesh
+			racing_stripe.translation = Vector3(0,0.69,-0.365)
+			racing_stripe.material_override = _material(Color(0.92,0.98,1.0))
+			parent.add_child(racing_stripe)
+		elif outfit_index == 2:
+			var scarf = MeshInstance.new()
+			var scarf_mesh = CubeMesh.new()
+			scarf_mesh.size = Vector3(0.58,0.13,0.40)
+			scarf.mesh = scarf_mesh
+			scarf.translation = Vector3(0,0.91,0.05)
+			scarf.material_override = _material(color.lightened(0.48))
+			parent.add_child(scarf)
+			var backpack = MeshInstance.new()
+			var pack_mesh = CubeMesh.new()
+			pack_mesh.size = Vector3(0.34,0.34,0.22)
+			backpack.mesh = pack_mesh
+			backpack.translation = Vector3(0,0.67,0.36)
+			backpack.material_override = _material(color.darkened(0.48))
+			parent.add_child(backpack)
+		else:
+			var champion_plate = MeshInstance.new()
+			var plate_mesh = CubeMesh.new()
+			plate_mesh.size = Vector3(0.58,0.32,0.10)
+			champion_plate.mesh = plate_mesh
+			champion_plate.translation = Vector3(0,0.68,-0.39)
+			champion_plate.material_override = _material(Color(0.98,0.72,0.16))
+			parent.add_child(champion_plate)
+			var champion_badge = MeshInstance.new()
+			var badge_mesh = SphereMesh.new()
+			badge_mesh.radius = 0.095
+			badge_mesh.height = 0.12
+			champion_badge.mesh = badge_mesh
+			champion_badge.translation = Vector3(0,0.70,-0.46)
+			champion_badge.material_override = _material(Color(0.98,0.95,0.72))
+			parent.add_child(champion_badge)
 	# Chaque pilote reçoit une crête de casque et des protections latérales distinctes.
 	var helmet_accent = _material(color.lightened(0.38))
 	var crest = MeshInstance.new()
