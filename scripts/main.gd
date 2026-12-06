@@ -138,6 +138,7 @@ var track_records = {}
 var career_races = 0
 var career_wins = 0
 var career_podiums = 0
+var unlocked_achievements = {}
 var engine_level = 0
 var turbo_level = 0
 var handling_level = 0
@@ -548,6 +549,9 @@ func _load_progress():
 		career_races = int(save.get_value("career","races",0))
 		career_wins = int(save.get_value("career","wins",0))
 		career_podiums = int(save.get_value("career","podiums",0))
+		unlocked_achievements = save.get_value("career","achievements",{})
+		if typeof(unlocked_achievements) != TYPE_DICTIONARY:
+			unlocked_achievements = {}
 		track_records = save.get_value("records","tracks",{})
 		engine_level = int(save.get_value("upgrades","engine",0))
 		turbo_level = int(save.get_value("upgrades","turbo",0))
@@ -589,6 +593,7 @@ func _save_progress():
 	save.set_value("career","races",career_races)
 	save.set_value("career","wins",career_wins)
 	save.set_value("career","podiums",career_podiums)
+	save.set_value("career","achievements",unlocked_achievements)
 	save.set_value("records","tracks",track_records)
 	save.set_value("upgrades","engine",engine_level)
 	save.set_value("upgrades","turbo",turbo_level)
@@ -2437,6 +2442,30 @@ func _get_race_standings():
 				entries[j] = temporary
 	return entries
 
+
+func _check_career_achievements():
+	# Les recompenses de succes ne sont versees qu'une seule fois par sauvegarde.
+	var checks = [
+		["first_race",career_races >= 1,"PREMIERE COURSE",50],
+		["five_wins",career_wins >= 5,"5 VICTOIRES",100],
+		["ten_races",career_races >= 10,"10 COURSES",100],
+		["ten_podiums",career_podiums >= 10,"10 PODIUMS",120],
+		["track_explorer",track_records.size() >= 10,"EXPLORATEUR : 10 CIRCUITS",150],
+		["item_master",collected_items >= 5,"COLLECTIONNEUR : 5 OBJETS",30]
+	]
+	var total_bonus = 0
+	var unlocked_names = []
+	for achievement in checks:
+		var key = str(achievement[0])
+		if bool(achievement[1]) and not bool(unlocked_achievements.get(key,false)):
+			unlocked_achievements[key] = true
+			total_bonus += int(achievement[3])
+			unlocked_names.append(str(achievement[2]))
+	var message = ""
+	if not unlocked_names.empty():
+		message = "SUCCES DEBLOQUE : " + " / ".join(unlocked_names) + "  (+" + str(total_bonus) + " PIECES)"
+	return [total_bonus,message]
+
 func _finish_race(winner = 1):
 	if not race_started:
 		return
@@ -2458,6 +2487,9 @@ func _finish_race(winner = 1):
 		career_wins += 1
 	if player1_rank <= 3 or (game_mode == 2 and player2_rank <= 3):
 		career_podiums += 1
+	var achievement_result = _check_career_achievements()
+	var achievement_bonus = int(achievement_result[0])
+	var achievement_text = str(achievement_result[1])
 	var candidate_record = player1_finish_time
 	if game_mode == 2 and player2_finish_time > 0.0:
 		candidate_record = min(candidate_record,player2_finish_time) if candidate_record > 0.0 else player2_finish_time
@@ -2471,7 +2503,7 @@ func _finish_race(winner = 1):
 	if new_track_record:
 		record_text = "NOUVEAU RECORD !  " + record_text
 	var career_text = "CARRIERE : %d COURSES  |  %d VICTOIRES  |  %d PODIUMS" % [career_races,career_wins,career_podiums]
-	var reward = 60 + collected_items * 20 + collected_coins * 10
+	var reward = 60 + collected_items * 20 + collected_coins * 10 + achievement_bonus
 	if not race_reward_awarded:
 		wallet_coins += reward
 		race_reward_awarded = true
@@ -2513,8 +2545,8 @@ func _finish_race(winner = 1):
 		if i > 0:
 			standings_text += "  •  "
 		standings_text += "%d. %s" % [i+1,standings[i].name]
-	result.text = "COURSE TERMINEE !\nEN TETE : %s\n%s\n%s%s\n%s\n%s\nRecompense : %d pieces  |  Solde : %d\nTemps de course : %02d:%02d" % [
-		leader_name,rank_text,standings_text,cup_text,record_text,career_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
+	result.text = "COURSE TERMINEE !\nEN TETE : %s\n%s\n%s%s\n%s\n%s\n%s\nRecompense : %d pieces  |  Solde : %d\nTemps de course : %02d:%02d" % [
+		leader_name,rank_text,standings_text,cup_text,record_text,career_text,achievement_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
 	result.rect_position = Vector2(220,105)
 	result.rect_size = Vector2(926,405)
