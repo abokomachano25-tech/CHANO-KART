@@ -2463,7 +2463,12 @@ func _check_career_achievements():
 			unlocked_names.append(str(achievement[2]))
 	var message = ""
 	if not unlocked_names.empty():
-		message = "SUCCES DEBLOQUE : " + " / ".join(unlocked_names) + "  (+" + str(total_bonus) + " PIECES)"
+		var names_text = ""
+		for i in range(unlocked_names.size()):
+			if i > 0:
+				names_text += " / "
+			names_text += str(unlocked_names[i])
+		message = "SUCCES DEBLOQUE : " + names_text + "  (+" + str(total_bonus) + " PIECES)"
 	return [total_bonus,message]
 
 func _finish_race(winner = 1):
