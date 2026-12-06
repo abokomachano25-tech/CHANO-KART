@@ -40,7 +40,7 @@ small{color:#8198bd;text-align:center;line-height:1.5}
 const state={left:false,right:false,gas:false,brake:false,jump:false};
 const statusEl=document.getElementById('status');
 let sending=false,dirty=false;
-function transmit(){dirty=true;if(sending)return;sending=true;(async()=>{while(dirty){dirty=false;try{const r=await fetch('/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),cache:'no-store'});statusEl.textContent=r.ok?'MANETTE CONNECTÉE':'Connexion interrompue';}catch(e){statusEl.textContent='TV introuvable - vérifie le Wi-Fi';} }sending=false;})();}
+function transmit(){dirty=true;if(sending)return;sending=true;(async()=>{while(dirty){dirty=false;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),900);let r;try{r=await fetch('/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timeout);}statusEl.textContent=r.ok?'MANETTE CONNECTÉE':'Connexion interrompue';}catch(e){statusEl.textContent='TV introuvable - vérifie le Wi-Fi';} }sending=false;})();}
 document.querySelectorAll('button[data-key]').forEach(b=>{
  const key=b.dataset.key;
  const set=(v,e)=>{if(e)e.preventDefault();state[key]=v;b.classList.toggle('down',v);transmit();};
@@ -49,7 +49,10 @@ document.querySelectorAll('button[data-key]').forEach(b=>{
  b.addEventListener('pointercancel',e=>set(false,e));
  b.addEventListener('lostpointercapture',()=>set(false));
 });
+function releaseAll(){Object.keys(state).forEach(k=>state[k]=false);document.querySelectorAll('button[data-key]').forEach(b=>b.classList.remove('down'));transmit();}
 const heartbeat=setInterval(()=>transmit(),180);
-window.addEventListener('pagehide',()=>{clearInterval(heartbeat);Object.keys(state).forEach(k=>state[k]=false);transmit();});
+window.addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
+window.addEventListener('pagehide',()=>{clearInterval(heartbeat);releaseAll();});
 </script>
 </body></html>
