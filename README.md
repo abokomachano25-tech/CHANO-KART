@@ -7,10 +7,10 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - **30 pilotes originaux** avec couleurs et profils distincts.
 - **Grand Prix hors ligne de six courses** : enchaînement de six circuits, points cumulés entre les courses et bonus de 100 pièces à la fin de la coupe. En mode deux joueurs, les points sont attribués selon le vainqueur de chaque course.
 - **Difficulté des adversaires IA** : facile, normale ou expert, avec vitesse adaptée.
-- **Classement de course** : progression comparée des deux joueurs et des trois IA, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
+- **Classement de course** : progression comparée des deux joueurs et des sept IA maximum, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
 - **30 circuits originaux** avec tracés fermés et virages différents, avec des tracés distincts, dont les pistes spéciales TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE, ainsi que 12 nouveaux environnements.
-- Trois adversaires IA qui suivent le tracé, changent légèrement de trajectoire et varient leur allure.
+- Sept adversaires IA en solo (six en écran partagé), qui suivent le tracé, changent de trajectoire, tentent des dépassements et varient leur allure.
 - IA améliorées : lignes de course décalées pour tenter des dépassements entre adversaires et rattrapage très léger selon l'écart avec les joueurs, sans téléportation.
 - Événements bonus temporisés sur le circuit : un orbe apparaît pendant un court instant et offre un turbo ainsi que des pièces au premier joueur qui l'attrape.
 - Raccourcis secrets sur certains circuits : ils déclenchent un mini-turbo et donnent des pièces lorsqu'un pilote les emprunte.
@@ -26,7 +26,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Objets de boutique : surboost, super bouclier, onde de choc, réparation express et bonus de pièces. Si le joueur n'a pas d'objet ramassé, le bouton OBJET consomme le premier objet spécial disponible dans son inventaire.
 - Dérapage contrôlé : maintenir DÉRAPAGE en tournant puis relâcher pour déclencher un mini-turbo.
 - Garage CHANO : moteur, accélération et tenue de route améliorables sur trois niveaux, avec sauvegarde locale.
-- Peintures personnalisées et cinq carrosseries de kart (Classique, Fusée, Muscle, Aéro et Buggy), sauvegardées sur la TV.
+- Peintures personnalisées et 30 carrosseries de kart achetables ou gratuites (Classique, Fusée, Muscle, Aéro, Buggy et 25 modèles supplémentaires), sauvegardées sur la TV.
 - Collision arcade avec les adversaires IA ; le bouclier protège le joueur des chocs.
 - Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
@@ -62,7 +62,7 @@ Le projet vise plusieurs générations de téléviseurs Android TV, et pas un se
 
 - Statistiques de carrière sauvegardées sur l'appareil : courses terminées, victoires et podiums.
 - 30 pilotes sélectionnables : CHANO, KIKO, LUNA, MAX, ZURI, NOVA, BOLT, ROCKY, VOLT, MIRA, TITAN, PIXEL, EMBER, AERO, SHADOW, COMET, BERLIN, CAPRICE, JUNIOR, ESPÈRENT, ESPEREL, ARCHANGE, VANN, CAPRICIA, BODEL, CHRISTELLE, ORION, FROST, RAVEN et SAKURA.
-- 30 circuits sélectionnables, avec cinq formes de carrosserie disponibles dans le garage.
+- 30 circuits sélectionnables, avec 30 formes de carrosserie disponibles dans le garage, dont 5 gratuites et 25 achetables avec les pièces.
 - Meilleur temps personnel enregistré séparément pour chacun des 30 circuits.
 - Nouveau record signalé à la fin de la course ; le temps est conservé entre les sessions et après redémarrage.
 - En écran partagé, le meilleur temps des deux joueurs est pris en compte pour le record local du circuit.
@@ -85,7 +85,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 ## Améliorations encore nécessaires
 
 - Tests réels du mode écran partagé, des deux téléphones, du garage et de la charge GPU sur la TV.
-- Classement complet des trois adversaires IA et podium animé après chaque course.
+- Classement complet des sept adversaires IA en solo et six en écran partagé et podium animé après chaque course.
 - Vérification des quatre étapes du Grand Prix, des récompenses et de la reprise après retour au menu.
 - Équilibrage des objets, du dérapage et des collisions à tester sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
