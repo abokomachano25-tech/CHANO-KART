@@ -103,6 +103,9 @@ var garage_turbo_button = null
 var garage_handling_button = null
 var race_reward_awarded = false
 const UPGRADE_MAX_LEVEL = 3
+const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
+var kart_paint_index = -1
+var paint_select = null
 const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE"]
 var held_item = 0
 var held_item2 = 0
@@ -394,6 +397,7 @@ func _load_progress():
 		engine_level = int(save.get_value("upgrades","engine",0))
 		turbo_level = int(save.get_value("upgrades","turbo",0))
 		handling_level = int(save.get_value("upgrades","handling",0))
+		kart_paint_index = int(save.get_value("garage","paint",-1))
 
 func _save_progress():
 	var save = ConfigFile.new()
@@ -401,6 +405,7 @@ func _save_progress():
 	save.set_value("upgrades","engine",engine_level)
 	save.set_value("upgrades","turbo",turbo_level)
 	save.set_value("upgrades","handling",handling_level)
+	save.set_value("garage","paint",kart_paint_index)
 	save.save("user://chano_kart_save.cfg")
 
 func _upgrade_cost(level):
@@ -438,10 +443,26 @@ func _open_garage():
 	_add_garage_upgrade(panel,"MOTEUR","Vitesse maximale",150,"engine")
 	_add_garage_upgrade(panel,"TURBO","Accélération",245,"turbo")
 	_add_garage_upgrade(panel,"TENUE DE ROUTE","Virages plus précis",340,"handling")
+	var paint_label = Label.new()
+	paint_label.text = "PEINTURE DU KART"
+	paint_label.rect_position = Vector2(70,430)
+	paint_label.rect_size = Vector2(230,35)
+	paint_label.add_color_override("font_color",Color(0.3,0.82,1.0))
+	panel.add_child(paint_label)
+	paint_select = OptionButton.new()
+	paint_select.rect_position = Vector2(340,425)
+	paint_select.rect_size = Vector2(445,42)
+	paint_select.add_item("COULEUR DU PILOTE")
+	var paint_names = ["BLEU ELECTRIQUE","ROUGE FLAMME","VERT NEON","VIOLET COSMIQUE","OR DORE","TURQUOISE","BLANC POLAIRE"]
+	for paint_name in paint_names:
+		paint_select.add_item(paint_name)
+	paint_select.select(kart_paint_index + 1)
+	paint_select.connect("item_selected",self,"_on_paint_selected")
+	panel.add_child(paint_select)
 	var note = Label.new()
-	note.text = "Les améliorations sont sauvegardées sur cette TV."
-	note.rect_position = Vector2(50,455)
-	note.rect_size = Vector2(766,35)
+	note.text = "Ameliorations et peinture sauvegardees sur cette TV."
+	note.rect_position = Vector2(50,475)
+	note.rect_size = Vector2(766,30)
 	note.align = Label.ALIGN_CENTER
 	note.add_color_override("font_color",Color(0.72,0.82,1.0))
 	panel.add_child(note)
@@ -517,6 +538,10 @@ func _buy_upgrade(kind):
 		handling_level += 1
 	_save_progress()
 	_refresh_garage()
+
+func _on_paint_selected(index):
+	kart_paint_index = index - 1
+	_save_progress()
 
 func _close_garage():
 	if garage_layer:
@@ -834,7 +859,10 @@ func _build_player():
 	kart.translation = start + Vector3(0,0.65,0)
 	kart.rotation.y = atan2(-direction.x,-direction.z)
 	add_child(kart)
-	_make_kart_model(kart,CHARACTERS[selected_character].color)
+	var player_color = CHARACTERS[selected_character].color
+	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
+		player_color = KART_PAINTS[kart_paint_index]
+	_make_kart_model(kart,player_color)
 	_add_upgrade_visuals(kart)
 	var collision = CollisionShape.new()
 	var shape = BoxShape.new()
@@ -860,7 +888,10 @@ func _build_player2():
 	kart2.translation = start + side * 3.0 + Vector3(0,0.65,0)
 	kart2.rotation.y = atan2(-direction.x,-direction.z)
 	add_child(kart2)
-	_make_kart_model(kart2,CHARACTERS[selected_character2].color)
+	var player2_color = CHARACTERS[selected_character2].color
+	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
+		player2_color = KART_PAINTS[kart_paint_index]
+	_make_kart_model(kart2,player2_color)
 	_add_upgrade_visuals(kart2)
 	var collision2 = CollisionShape.new()
 	var shape2 = BoxShape.new()
