@@ -168,10 +168,15 @@ const CUP_RACES = 6
 const CUP_POINTS_WIN = 10
 const CUP_POINTS_SECOND = 6
 const UPGRADE_MAX_LEVEL = 3
+const KART_NAMES = ["CLASSIQUE","FUSEE","MUSCLE","AERO","BUGGY","SPEEDSTER","RACER","MONSTER","PHANTOM","VORTEX","TITAN X","DRAGON","STORM","NITRO GT","SHADOW","CYBER","BLAZE","FALCON","RHINO","COMET","VIPER","AURORA","THUNDER","GLACIER","JUNGLE","INFERNO","NEBULA","ROYAL","HYPERION","LEGEND"]
+const KART_PRICES = [0,0,0,0,0,180,220,260,300,340,380,420,460,500,540,580,620,660,700,740,780,820,860,900,940,980,1020,1100,1200,1500]
 const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
 var kart_paint_index = -1
 var kart_body_index = 0
 var kart_body_select = null
+var garage_kart_button = null
+var pending_kart_index = 0
+var owned_kart_styles = [0,1,2,3,4]
 var paint_select = null
 const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE","ORBE","PIEGE"]
 var held_item = 0
@@ -530,7 +535,12 @@ func _load_progress():
 		turbo_level = int(save.get_value("upgrades","turbo",0))
 		handling_level = int(save.get_value("upgrades","handling",0))
 		kart_paint_index = int(save.get_value("garage","paint",-1)
-		kart_body_index = int(save.get_value("garage","body",0)))
+		kart_body_index = int(save.get_value("garage","body",0))
+		owned_kart_styles = save.get_value("garage","owned_karts",owned_kart_styles)
+		if not owned_kart_styles.has(0):
+			owned_kart_styles.append(0)
+		if not owned_kart_styles.has(kart_body_index):
+			kart_body_index = 0
 		item_inventory = save.get_value("shop","inventory",item_inventory)
 
 func _save_progress():
@@ -545,6 +555,7 @@ func _save_progress():
 	save.set_value("upgrades","handling",handling_level)
 	save.set_value("garage","paint",kart_paint_index)
 	save.set_value("garage","body",kart_body_index)
+	save.set_value("garage","owned_karts",owned_kart_styles)
 	save.set_value("shop","inventory",item_inventory)
 	save.save("user://chano_kart_save.cfg")
 
@@ -609,14 +620,22 @@ func _open_garage():
 	kart_body_select = OptionButton.new()
 	kart_body_select.rect_position = Vector2(340,460)
 	kart_body_select.rect_size = Vector2(445,42)
-	for body_name in ["CLASSIQUE","FUSEE","MUSCLE","AERO","BUGGY"]:
-		kart_body_select.add_item(body_name)
-	kart_body_select.select(clamp(kart_body_index,0,4))
+	for i in range(KART_NAMES.size()):
+		var status = "  [POSSEDE]" if owned_kart_styles.has(i) else "  [%d PIECES]" % KART_PRICES[i]
+		kart_body_select.add_item(KART_NAMES[i] + status)
+	kart_body_select.select(clamp(kart_body_index,0,KART_NAMES.size()-1))
+	pending_kart_index = kart_body_index
 	kart_body_select.connect("item_selected",self,"_on_kart_body_selected")
 	panel.add_child(kart_body_select)
+	garage_kart_button = Button.new()
+	garage_kart_button.text = "EQUIPE" if owned_kart_styles.has(kart_body_index) else "ACHETER - %d PIECES" % KART_PRICES[kart_body_index]
+	garage_kart_button.rect_position = Vector2(340,510)
+	garage_kart_button.rect_size = Vector2(445,42)
+	garage_kart_button.connect("pressed",self,"_buy_or_select_kart")
+	panel.add_child(garage_kart_button)
 	var note = Label.new()
-	note.text = "Ameliorations, peinture et carrosserie sauvegardees sur cette TV."
-	note.rect_position = Vector2(50,515)
+	note.text = "5 karts offerts. Les 25 autres se debloquent avec les pieces gagnees en course."
+	note.rect_position = Vector2(50,560)
 	note.rect_size = Vector2(766,30)
 	note.align = Label.ALIGN_CENTER
 	note.add_color_override("font_color",Color(0.72,0.82,1.0))
@@ -699,8 +718,33 @@ func _on_paint_selected(index):
 	_save_progress()
 
 func _on_kart_body_selected(index):
-	kart_body_index = clamp(index,0,4)
+	pending_kart_index = clamp(index,0,KART_NAMES.size()-1)
+	if garage_kart_button:
+		if owned_kart_styles.has(pending_kart_index):
+			garage_kart_button.text = "EQUIPER CE KART"
+			garage_kart_button.disabled = false
+		else:
+			garage_kart_button.text = "ACHETER - %d PIECES" % KART_PRICES[pending_kart_index]
+			garage_kart_button.disabled = wallet_coins < KART_PRICES[pending_kart_index]
+
+func _buy_or_select_kart():
+	var selected = clamp(pending_kart_index,0,KART_NAMES.size()-1)
+	if owned_kart_styles.has(selected):
+		kart_body_index = selected
+	else:
+		var price = KART_PRICES[selected]
+		if wallet_coins < price:
+			return
+		wallet_coins -= price
+		owned_kart_styles.append(selected)
+		kart_body_index = selected
+		if kart_body_select:
+			kart_body_select.set_item_text(selected,KART_NAMES[selected] + "  [POSSEDE]")
 	_save_progress()
+	if garage_kart_button:
+		garage_kart_button.text = "KART EQUIPE : " + KART_NAMES[kart_body_index]
+		garage_kart_button.disabled = false
+	_refresh_garage()
 
 func _open_item_shop():
 	if menu_layer:
@@ -1344,14 +1388,14 @@ func _make_kart_model(parent,color,body_style = 0):
 	parent.add_child(visor)
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
-	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15),Vector3(1.55,0.62,3.15),Vector3(2.2,0.58,2.0),Vector3(1.75,0.88,2.45)]
+	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15),Vector3(1.55,0.62,3.15),Vector3(2.2,0.58,2.0),Vector3(1.75,0.88,2.45),Vector3(1.42,0.56,2.35),Vector3(1.92,0.48,2.8),Vector3(2.15,0.82,2.55),Vector3(1.62,0.9,2.7),Vector3(1.35,0.42,3.2),Vector3(2.05,0.62,2.15),Vector3(1.48,0.72,2.45),Vector3(1.78,0.5,2.95),Vector3(1.88,0.7,2.35),Vector3(1.52,0.58,2.6),Vector3(2.25,0.76,2.2),Vector3(1.32,0.46,2.85),Vector3(1.72,0.66,3.0),Vector3(1.58,0.82,2.4),Vector3(2.12,0.54,2.65),Vector3(1.46,0.74,2.75),Vector3(1.96,0.62,2.5),Vector3(1.68,0.92,2.3),Vector3(1.38,0.5,3.35),Vector3(2.18,0.7,2.45),Vector3(1.82,0.86,2.85),Vector3(1.58,0.64,3.25)]
 	body_mesh.size = body_sizes[clamp(int(body_style),0,7)]
 	body.mesh = body_mesh
 	body.material_override = _material(color)
 	parent.add_child(body)
 	var nose = MeshInstance.new()
 	var nose_mesh = CubeMesh.new()
-	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72),Vector3(1.0,0.24,1.1),Vector3(1.7,0.2,0.62),Vector3(1.25,0.38,0.82)]
+	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72),Vector3(1.0,0.24,1.1),Vector3(1.7,0.2,0.62),Vector3(1.25,0.38,0.82),Vector3(0.9,0.2,0.7),Vector3(1.4,0.18,0.9),Vector3(1.65,0.32,0.78),Vector3(1.1,0.3,1.0),Vector3(0.85,0.16,1.15),Vector3(1.5,0.24,0.68),Vector3(1.0,0.28,0.8),Vector3(1.3,0.18,1.05),Vector3(1.45,0.26,0.74),Vector3(0.95,0.22,0.88),Vector3(1.7,0.3,0.7),Vector3(0.8,0.18,0.95),Vector3(1.35,0.24,1.0),Vector3(1.15,0.32,0.72),Vector3(1.6,0.2,0.92),Vector3(0.92,0.26,0.98),Vector3(1.48,0.28,0.82),Vector3(1.2,0.36,0.76),Vector3(0.88,0.2,1.2),Vector3(1.62,0.24,0.86),Vector3(1.38,0.34,0.92),Vector3(1.05,0.24,1.12)]
 	nose_mesh.size = nose_sizes[clamp(int(body_style),0,7)]
 	nose.mesh = nose_mesh
 	nose.translation = Vector3(0,0.38,-1.05)
@@ -1388,6 +1432,22 @@ func _make_kart_model(parent,color,body_style = 0):
 		_add_kart_box(parent,Vector3(0,1.02,0.82),Vector3(0.22,0.75,0.22),_material(color.lightened(0.3)))
 		_add_kart_box(parent,Vector3(0,1.36,0.82),Vector3(1.65,0.16,0.36),_material(color.lightened(0.12)))
 		_add_kart_box(parent,Vector3(0,0.38,-1.18),Vector3(1.35,0.18,0.5),_material(color.darkened(0.25)))
+	elif int(body_style) >= 8:
+		var style_id = int(body_style)
+		var accent = _material(color.lightened(0.28))
+		var dark = _material(color.darkened(0.32))
+		if style_id % 3 == 0:
+			_add_kart_box(parent,Vector3(0,0.88,0.92),Vector3(1.85,0.14,0.3),accent)
+			_add_kart_box(parent,Vector3(0,0.42,-1.2),Vector3(1.15,0.2,0.48),dark)
+		elif style_id % 3 == 1:
+			for x in [-1.08,1.08]:
+				_add_kart_box(parent,Vector3(x,0.5,0.0),Vector3(0.26,0.38,1.65),accent)
+			_add_kart_box(parent,Vector3(0,0.92,0.9),Vector3(1.65,0.18,0.32),dark)
+		else:
+			_add_kart_box(parent,Vector3(0,1.0,0.82),Vector3(0.18,0.62,0.2),dark)
+			_add_kart_box(parent,Vector3(0,1.3,0.82),Vector3(1.5,0.16,0.32),accent)
+			_add_kart_box(parent,Vector3(0,0.34,-1.2),Vector3(1.45,0.16,0.42),dark)
+		_add_kart_box(parent,Vector3(0,0.28,-1.35),Vector3(1.75,0.12,0.22),accent)
 
 func _add_kart_box(parent,pos,size,mat):
 	var piece = MeshInstance.new()
