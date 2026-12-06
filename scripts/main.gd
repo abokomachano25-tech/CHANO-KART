@@ -1552,7 +1552,7 @@ func _update_laps(second_player = false):
 			if lap > TOTAL_LAPS:
 				player1_finished = true
 				player1_finish_time = race_time
-			speed = 0.0
+				speed = 0.0
 	last_player_z = kart.translation.z
 	if game_mode == 1 and player1_finished:
 		_finish_race(1)
