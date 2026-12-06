@@ -11,6 +11,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
 - **30 circuits originaux** avec tracés fermés et virages différents, avec des tracés distincts, dont les pistes spéciales TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE, ainsi que 12 nouveaux environnements.
 - Trois adversaires IA qui suivent le tracé, changent légèrement de trajectoire et varient leur allure.
+- IA améliorées : lignes de course décalées pour tenter des dépassements entre adversaires et rattrapage très léger selon l'écart avec les joueurs, sans téléportation.
 - Karts et pilotes 3D stylisés à partir de primitives légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
