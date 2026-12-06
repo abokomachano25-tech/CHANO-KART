@@ -1292,6 +1292,8 @@ func _build_ai():
 		bot.set_meta("total_progress",1.0+float(i)*0.55)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
 		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale)
+		bot.set_meta("boost_remaining",0.0)
+		bot.set_meta("boost_cooldown",8.0 + float(i)*3.0)
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
@@ -1477,8 +1479,16 @@ func _process(delta):
 		var gap = human_progress - current_progress
 		# Rattrapage discret : les IA restent compétitives sans téléportation.
 		var catchup = 1.07 if gap > 5.0 else (0.95 if gap < -7.0 else 1.0)
+		var boost_remaining = max(0.0,float(bot.get_meta("boost_remaining",0.0))-delta)
+		var boost_cooldown = max(0.0,float(bot.get_meta("boost_cooldown",0.0))-delta)
+		if boost_remaining <= 0.0 and boost_cooldown <= 0.0 and abs(gap) < 22.0:
+			boost_remaining = 1.65
+			boost_cooldown = 15.0 + float(i)*2.5
+		bot.set_meta("boost_remaining",boost_remaining)
+		bot.set_meta("boost_cooldown",boost_cooldown)
+		var tactical_boost = 1.28 if boost_remaining > 0.0 else 1.0
 		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * (1.0 + 0.07*sin(race_time*0.55+float(i)*2.0))
-		var total_progress = current_progress + delta * float(bot.get_meta("speed")) * skill_variation * catchup
+		var total_progress = current_progress + delta * float(bot.get_meta("speed")) * skill_variation * catchup * tactical_boost
 		bot.set_meta("total_progress",total_progress)
 		var phase = fposmod(total_progress,float(route.size()))
 		bot.set_meta("phase",phase)
