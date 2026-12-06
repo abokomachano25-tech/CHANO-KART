@@ -410,23 +410,25 @@ func _show_menu():
 	mode_select.connect("item_selected",self,"_on_mode_selected")
 	panel.add_child(mode_select)
 
-	_menu_label("FORMAT DE COURSE",Vector2(475,260),panel)
+	_menu_label("PILOTE DU JOUEUR 2",Vector2(475,260),panel)
+	var char2_select = OptionButton.new()
+	char2_select.rect_position = Vector2(475,298)
+	char2_select.rect_size = Vector2(300,48)
+	for character2 in CHARACTERS:
+		char2_select.add_item(character2.name + "  -  " + character2.style)
+	char2_select.select(selected_character2)
+	char2_select.connect("item_selected",self,"_on_character2_selected")
+	panel.add_child(char2_select)
+
+	_menu_label("FORMAT DE COURSE",Vector2(90,355),panel)
 	var format_select = OptionButton.new()
-	format_select.rect_position = Vector2(475,298)
-	format_select.rect_size = Vector2(300,48)
+	format_select.rect_position = Vector2(90,390)
+	format_select.rect_size = Vector2(300,42)
 	format_select.add_item("COURSE UNIQUE")
 	format_select.add_item("GRAND PRIX - 6 COURSES")
 	format_select.select(race_format)
 	format_select.connect("item_selected",self,"_on_format_selected")
 	panel.add_child(format_select)
-
-	var info = Label.new()
-	info.text = "30 PILOTES  •  30 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
-	info.rect_position = Vector2(60,355)
-	info.rect_size = Vector2(350,70)
-	info.align = Label.ALIGN_CENTER
-	info.add_color_override("font_color",Color(0.75,0.83,1.0))
-	panel.add_child(info)
 
 	_menu_label("DIFFICULTE IA",Vector2(475,355),panel)
 	var difficulty_select = OptionButton.new()
@@ -438,6 +440,14 @@ func _show_menu():
 	difficulty_select.select(ai_difficulty)
 	difficulty_select.connect("item_selected",self,"_on_difficulty_selected")
 	panel.add_child(difficulty_select)
+
+	var info = Label.new()
+	info.text = "30 PILOTES  •  30 CIRCUITS  •  3 ADVERSAIRES IA  |  HORS LIGNE"
+	info.rect_position = Vector2(55,435)
+	info.rect_size = Vector2(756,25)
+	info.align = Label.ALIGN_CENTER
+	info.add_color_override("font_color",Color(0.75,0.83,1.0))
+	panel.add_child(info)
 
 	var start = Button.new()
 	start.text = "COMMENCER LE GRAND PRIX" if race_format == 1 else "COMMENCER LA COURSE"
@@ -480,6 +490,9 @@ func _menu_label(value,pos,parent):
 
 func _on_character_selected(index):
 	selected_character = index
+
+func _on_character2_selected(index):
+	selected_character2 = index
 
 func _on_track_selected(index):
 	selected_track = index
