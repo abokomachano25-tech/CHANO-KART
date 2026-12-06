@@ -70,7 +70,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          xvfb-run -a godot --path . --export "Android" build/CHANO-KART.apk
+          xvfb-run -a godot --path . --export-debug "Android" build/CHANO-KART.apk
 
       - name: Verify APK exists
         run: |
