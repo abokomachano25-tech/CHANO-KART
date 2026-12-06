@@ -102,6 +102,10 @@ var garage_engine_button = null
 var garage_turbo_button = null
 var garage_handling_button = null
 var race_reward_awarded = false
+var player1_finished = false
+var player2_finished = false
+var player1_finish_time = 0.0
+var player2_finish_time = 0.0
 const UPGRADE_MAX_LEVEL = 3
 const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
 var kart_paint_index = -1
@@ -662,6 +666,10 @@ func _start_race():
 		menu_layer = null
 	race_started = true
 	race_reward_awarded = false
+	player1_finished = false
+	player2_finished = false
+	player1_finish_time = 0.0
+	player2_finish_time = 0.0
 	race_time = 0.0
 	boost_timer = 0.0
 	collected_items = 0
@@ -1209,6 +1217,8 @@ func _physics_process(delta):
 		_update_laps(true)
 
 func _drive_player_one(delta):
+	if player1_finished:
+		return
 	var throttle = max(Input.get_action_strength("accelerate"), float(web_controls.gas)) - max(Input.get_action_strength("brake"), float(web_controls.brake))
 	var steering = max(Input.get_action_strength("steer_right"), float(web_controls.right)) - max(Input.get_action_strength("steer_left"), float(web_controls.left))
 	speed = move_toward(speed,throttle*_kart_max_speed(),_kart_acceleration()*delta)
@@ -1229,6 +1239,8 @@ func _drive_player_one(delta):
 			kart_vertical_speed = 0.0
 
 func _drive_player_two(delta):
+	if player2_finished:
+		return
 	var throttle = float(web_controls2.gas) - float(web_controls2.brake)
 	var steering = float(web_controls2.right) - float(web_controls2.left)
 	speed2 = move_toward(speed2,throttle*_kart_max_speed(),_kart_acceleration()*delta)
@@ -1514,24 +1526,38 @@ func _update_item_traps(delta):
 func _update_laps(second_player = false):
 	var start = _track_points()[0]
 	var target_kart = kart2 if second_player else kart
+	if target_kart == null:
+		return
 	var distance = Vector2(target_kart.translation.x-start.x,target_kart.translation.z-start.z).length()
 	if second_player:
+		if player2_finished:
+			return
 		if distance > 16.0:
 			lap2_gate_armed = true
 		if lap2_gate_armed and distance < 4.0 and abs(speed2) > 1.0:
 			lap2 += 1
 			lap2_gate_armed = false
 			if lap2 > TOTAL_LAPS:
-				_finish_race(2)
+				player2_finished = true
+				player2_finish_time = race_time
+				speed2 = 0.0
 	else:
+		if player1_finished:
+			return
 		if distance > 16.0:
 			lap_gate_armed = true
 		if lap_gate_armed and distance < 4.0 and abs(speed) > 1.0:
 			lap += 1
 			lap_gate_armed = false
 			if lap > TOTAL_LAPS:
-				_finish_race(1)
+				player1_finished = true
+				player1_finish_time = race_time
+			speed = 0.0
 	last_player_z = kart.translation.z
+	if game_mode == 1 and player1_finished:
+		_finish_race(1)
+	elif game_mode == 2 and player1_finished and player2_finished:
+		_finish_race(1 if player1_finish_time <= player2_finish_time else 2)
 
 func _finish_race(winner = 1):
 	if not race_started:
