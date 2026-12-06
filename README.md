@@ -4,12 +4,12 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 
 ## Contenu actuel du prototype
 
-- **16 pilotes originaux** avec couleurs et profils distincts.
+- **30 pilotes originaux** avec couleurs et profils distincts.
 - **Grand Prix hors ligne de six courses** : enchaînement de six circuits, points cumulés entre les courses et bonus de 100 pièces à la fin de la coupe. En mode deux joueurs, les points sont attribués selon le vainqueur de chaque course.
 - **Difficulté des adversaires IA** : facile, normale ou expert, avec vitesse adaptée.
 - **Classement de course** : progression comparée des deux joueurs et des trois IA, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
-- **18 circuits originaux** avec tracés fermés et virages différents, dont six pistes surréalistes : TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE.
+- **30 circuits originaux** avec tracés fermés et virages différents, avec des tracés distincts, dont les pistes spéciales TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE, ainsi que 12 nouveaux environnements.
 - Trois adversaires IA qui suivent le tracé, changent légèrement de trajectoire et varient leur allure.
 - Karts et pilotes 3D stylisés à partir de primitives légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
@@ -22,7 +22,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Objets de boutique : surboost, super bouclier, onde de choc, réparation express et bonus de pièces. Si le joueur n'a pas d'objet ramassé, le bouton OBJET consomme le premier objet spécial disponible dans son inventaire.
 - Dérapage contrôlé : maintenir DÉRAPAGE en tournant puis relâcher pour déclencher un mini-turbo.
 - Garage CHANO : moteur, accélération et tenue de route améliorables sur trois niveaux, avec sauvegarde locale.
-- Peintures personnalisées pour le kart, sauvegardées sur la TV.
+- Peintures personnalisées et cinq carrosseries de kart (Classique, Fusée, Muscle, Aéro et Buggy), sauvegardées sur la TV.
 - Collision arcade avec les adversaires IA ; le bouclier protège le joueur des chocs.
 - Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
@@ -57,7 +57,9 @@ Le projet vise plusieurs générations de téléviseurs Android TV, et pas un se
 ### Carrière et records locaux
 
 - Statistiques de carrière sauvegardées sur l'appareil : courses terminées, victoires et podiums.
-- Meilleur temps personnel enregistré séparément pour chacun des 18 circuits.
+- 30 pilotes sélectionnables : CHANO, KIKO, LUNA, MAX, ZURI, NOVA, BOLT, ROCKY, VOLT, MIRA, TITAN, PIXEL, EMBER, AERO, SHADOW, COMET, BERLIN, CAPRICE, JUNIOR, ESPÈRENT, ESPEREL, ARCHANGE, VANN, CAPRICIA, BODEL, CHRISTELLE, ORION, FROST, RAVEN et SAKURA.
+- 30 circuits sélectionnables, avec cinq formes de carrosserie disponibles dans le garage.
+- Meilleur temps personnel enregistré séparément pour chacun des 30 circuits.
 - Nouveau record signalé à la fin de la course ; le temps est conservé entre les sessions et après redémarrage.
 - En écran partagé, le meilleur temps des deux joueurs est pris en compte pour le record local du circuit.
 - Les données restent hors ligne dans le fichier de sauvegarde local du jeu.
@@ -84,6 +86,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 - Équilibrage des objets, du dérapage et des collisions à tester sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
+- Les 12 nouveaux circuits et les cinq carrosseries supplémentaires nécessitent encore des essais complets sur téléviseurs réels.
 - Les six nouveaux circuits surréalistes ont des décors dédiés et des tracés propres ; leurs raccourcis, rampes et trajectoires doivent encore être testés en jeu sur la TV.
 - Sur ces six pistes, des zones d’anomalie colorées ralentissent temporairement le kart au contact ; le placement et l’équilibrage sont à tester sur la TV.
 - IA avec dépassements, classement et difficulté progressive.
