@@ -6,11 +6,11 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 
 - **16 pilotes originaux** avec couleurs et profils distincts.
 - **12 circuits** avec tracés fermés et virages différents (pas uniquement des changements de couleurs).
-- Trois adversaires IA qui suivent le tracé du circuit sélectionné.
+- Trois adversaires IA qui suivent le tracé, changent légèrement de trajectoire et varient leur allure.
 - Karts et pilotes 3D stylisés à partir de primitives légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
-- Bandes turbo, rampes visuelles et cristaux bonus placés sur les tracés.
+- Bandes turbo activables, rampes qui déclenchent un saut et cristaux bonus placés sur les tracés.
 - Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
 - Manette iPhone Safari servie localement par la TV, avec accélération, frein, direction et saut.
