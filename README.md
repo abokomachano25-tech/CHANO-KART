@@ -13,14 +13,18 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Bandes turbo activables, rampes qui déclenchent un saut et cristaux bonus placés sur les tracés.
 - Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
-- Manette iPhone Safari servie localement par la TV, avec accélération, frein, direction et saut.
+- Mode solo avec un Gamepad iPhone, ou mode deux joueurs en écran partagé avec deux iPhone.
+- Chaque téléphone choisit son emplacement (Joueur 1 ou Joueur 2) depuis la page Gamepad.
+- Commandes indépendantes : accélération, frein, direction et saut pour chaque joueur.
 
 ## Manette iPhone en mode local
 
 1. Activer le point d'accès Wi-Fi de la TV.
 2. Connecter l'iPhone à ce réseau.
 3. Lancer CHANO KART : l'adresse locale de la manette s'affiche dans le menu.
-4. Ouvrir cette adresse dans Safari sur l'iPhone.
+4. Ouvrir cette adresse dans Safari sur le premier iPhone et choisir **Joueur 1**.
+5. Pour une course à deux, ouvrir la même adresse sur un deuxième iPhone et choisir **Joueur 2**.
+6. Dans le menu du jeu, choisir **SOLO** ou **2 JOUEURS - ECRAN PARTAGE** avant de démarrer.
 
 Le serveur local utilise le port TCP 8765 et ne nécessite aucun service cloud. La page de manette envoie aussi un signal périodique pour éviter qu'une commande reste bloquée après une coupure. La communication dépend toutefois du fait que le point d'accès de la TV autorise les appareils connectés à communiquer entre eux. Si le hotspot isole ses clients, cette fonction ne pourra pas fonctionner sur ce modèle de TV.
 
@@ -43,6 +47,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 
 ## Améliorations encore nécessaires
 
+- Tests réels du mode écran partagé, des deux téléphones et de la charge GPU sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
 - IA avec dépassements, classement et difficulté progressive.
