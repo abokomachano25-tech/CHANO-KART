@@ -112,6 +112,7 @@ var cup_continuing = false
 var cup_race_index = 0
 var cup_points_p1 = 0
 var cup_points_p2 = 0
+var cup_ai_points = [0,0,0]
 var ai_difficulty = 1
 var race_countdown = 0.0
 var countdown_label = null
@@ -711,12 +712,14 @@ func _start_race():
 			cup_race_index = 0
 			cup_points_p1 = 0
 			cup_points_p2 = 0
+			cup_ai_points = [0,0,0]
 		cup_continuing = false
 	else:
 		cup_active = false
 		cup_race_index = 0
 		cup_points_p1 = 0
 		cup_points_p2 = 0
+		cup_ai_points = [0,0,0]
 	race_countdown = 3.5
 	race_reward_awarded = false
 	player1_finished = false
@@ -1077,6 +1080,7 @@ func _build_ai():
 		add_child(bot)
 		_make_kart_model(bot,colors[i])
 		bot.set_meta("phase",1.0+float(i)*0.55)
+		bot.set_meta("total_progress",1.0+float(i)*0.55)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
 		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale)
 		bot.set_meta("route_points",route)
@@ -1231,7 +1235,9 @@ func _process(delta):
 		var bot = ai_karts[i]
 		var route = bot.get_meta("route_points")
 		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * (1.0 + 0.07*sin(race_time*0.55+float(i)*2.0))
-		var phase = fposmod(float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed")) * skill_variation,float(route.size()))
+		var total_progress = float(bot.get_meta("total_progress")) + delta * float(bot.get_meta("speed")) * skill_variation
+		bot.set_meta("total_progress",total_progress)
+		var phase = fposmod(total_progress,float(route.size()))
 		bot.set_meta("phase",phase)
 		var index = int(floor(phase))
 		var blend = phase - float(index)
@@ -1632,6 +1638,42 @@ func _update_laps(second_player = false):
 	elif game_mode == 2 and player1_finished and player2_finished:
 		_finish_race(1 if player1_finish_time <= player2_finish_time else 2)
 
+func _kart_route_progress(target_kart,lap_value):
+	if target_kart == null:
+		return 0.0
+	var route = _track_points()
+	var nearest_index = 0
+	var nearest_distance = INF
+	for i in range(route.size()):
+		var distance = Vector2(target_kart.translation.x-route[i].x,target_kart.translation.z-route[i].z).length_squared()
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_index = i
+	return float(max(0,lap_value-1))*float(route.size()) + float(nearest_index)
+
+func _get_race_standings():
+	var entries = []
+	var player1_progress = _kart_route_progress(kart,lap)
+	if player1_finished:
+		player1_progress += max(0.0,race_time-player1_finish_time)*0.0001
+	entries.append({"id":"p1","name":CHARACTERS[selected_character].name,"progress":player1_progress})
+	if game_mode == 2 and kart2:
+		var player2_progress = _kart_route_progress(kart2,lap2)
+		if player2_finished:
+			player2_progress += max(0.0,race_time-player2_finish_time)*0.0001
+		entries.append({"id":"p2","name":CHARACTERS[selected_character2].name,"progress":player2_progress})
+	for i in range(ai_karts.size()):
+		var bot = ai_karts[i]
+		if is_instance_valid(bot):
+			entries.append({"id":"ai"+str(i),"name":"IA "+str(i+1),"progress":float(bot.get_meta("total_progress",0.0))})
+	for i in range(entries.size()):
+		for j in range(i+1,entries.size()):
+			if float(entries[j].progress) > float(entries[i].progress):
+				var temporary = entries[i]
+				entries[i] = entries[j]
+				entries[j] = temporary
+	return entries
+
 func _finish_race(winner = 1):
 	if not race_started:
 		return
@@ -1639,34 +1681,58 @@ func _finish_race(winner = 1):
 	finish_player = winner
 	speed = 0.0
 	speed2 = 0.0
+	var standings = _get_race_standings()
+	var player1_rank = 1
+	var player2_rank = 1
+	for i in range(standings.size()):
+		if standings[i].id == "p1":
+			player1_rank = i + 1
+		elif standings[i].id == "p2":
+			player2_rank = i + 1
 	var reward = 60 + collected_items * 20 + collected_coins * 10
 	if not race_reward_awarded:
 		wallet_coins += reward
 		race_reward_awarded = true
 		_save_progress()
-	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
 	if cup_active:
-		if game_mode == 1:
-			cup_points_p1 += CUP_POINTS_WIN
-		else:
-			cup_points_p1 += CUP_POINTS_WIN if winner == 1 else CUP_POINTS_SECOND
-			cup_points_p2 += CUP_POINTS_WIN if winner == 2 else CUP_POINTS_SECOND
+		var point_values = [10,8,6,4,2]
+		for i in range(standings.size()):
+			var earned_points = point_values[min(i,point_values.size()-1)]
+			var racer_id = str(standings[i].id)
+			if racer_id == "p1":
+				cup_points_p1 += earned_points
+			elif racer_id == "p2":
+				cup_points_p2 += earned_points
+			elif racer_id.begins_with("ai"):
+				var ai_index = int(racer_id.substr(2,1))
+				if ai_index >= 0 and ai_index < cup_ai_points.size():
+					cup_ai_points[ai_index] += earned_points
 		if cup_race_index == CUP_RACES - 1:
 			wallet_coins += 100
 			_save_progress()
+	var leader_name = standings[0].name if not standings.empty() else "PILOTE"
+	var rank_text = "POSITION : %d/%d" % [player1_rank,standings.size()]
+	if game_mode == 2:
+		rank_text += "\n%s : %d/%d" % [CHARACTERS[selected_character2].name,player2_rank,standings.size()]
 	var result = Label.new()
 	var cup_text = ""
 	if cup_active:
-		cup_text = "\nGRAND PRIX %d/%d\n%s : %d points" % [cup_race_index+1,CUP_RACES,CHARACTERS[selected_character].name,cup_points_p1]
+		cup_text = "\nGRAND PRIX %d/%d\n%s : %d pts" % [cup_race_index+1,CUP_RACES,CHARACTERS[selected_character].name,cup_points_p1]
 		if game_mode == 2:
-			cup_text += "\n%s : %d points" % [CHARACTERS[selected_character2].name,cup_points_p2]
+			cup_text += "\n%s : %d pts" % [CHARACTERS[selected_character2].name,cup_points_p2]
+		cup_text += "\nIA 1 : %d  |  IA 2 : %d  |  IA 3 : %d" % [cup_ai_points[0],cup_ai_points[1],cup_ai_points[2]]
 		if cup_race_index == CUP_RACES-1:
 			cup_text += "\nCOUPE TERMINEE ! BONUS : 100 PIECES"
-	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d%s\nRecompense : %d pieces\nSolde : %d\nTemps : %02d:%02d" % [
-		winner_name,collected_items,cup_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
+	var standings_text = "CLASSEMENT : "
+	for i in range(standings.size()):
+		if i > 0:
+			standings_text += "  •  "
+		standings_text += "%d. %s" % [i+1,standings[i].name]
+	result.text = "COURSE TERMINEE !\nEN TETE : %s\n%s\n%s%s\nRecompense : %d pieces\nSolde : %d\nTemps : %02d:%02d" % [
+		leader_name,rank_text,standings_text,cup_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
-	result.rect_position = Vector2(300,175)
-	result.rect_size = Vector2(760,300)
+	result.rect_position = Vector2(260,145)
+	result.rect_size = Vector2(840,350)
 	result.align = Label.ALIGN_CENTER
 	result.add_color_override("font_color",Color(0.25,0.9,1.0))
 	race_layer.add_child(result)
@@ -1677,7 +1743,7 @@ func _finish_race(winner = 1):
 	else:
 		back.text = "RETOUR AU MENU"
 		back.connect("pressed",self,"_return_to_menu")
-	back.rect_position = Vector2(515,500)
+	back.rect_position = Vector2(515,520)
 	back.rect_size = Vector2(330,65)
 	race_layer.add_child(back)
 	back.grab_focus()
@@ -1717,6 +1783,7 @@ func _return_to_menu():
 		cup_race_index = 0
 		cup_points_p1 = 0
 		cup_points_p2 = 0
+		cup_ai_points = [0,0,0]
 	cup_active = race_format == 1
 	_build_world()
 	_show_menu()
