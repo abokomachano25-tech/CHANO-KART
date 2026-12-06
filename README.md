@@ -47,7 +47,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 
 ## Améliorations encore nécessaires
 
-- Tests réels du mode écran partagé, des deux téléphones et de la charge GPU sur la TV.
+- Tests réels du mode écran partagé, des deux téléphones, du garage et de la charge GPU sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
 - IA avec dépassements, classement et difficulté progressive.
