@@ -383,7 +383,7 @@ func _build_track_route(road,accent):
 
 func _add_shortcuts(road_color,accent_color):
 	# Quatre circuits cachent des voies plus étroites qui coupent un virage.
-	if not selected_track in [2,5,8,11]:
+	if not (selected_track in [2,5,8,11]):
 		return
 	var route = _track_points()
 	var road = _material(road_color.lightened(0.08))
