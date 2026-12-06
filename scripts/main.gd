@@ -180,6 +180,8 @@ var drift_charge = 0.0
 var drift_charge2 = 0.0
 var drift_boost_timer = 0.0
 var drift_boost_timer2 = 0.0
+var drift_boost_power1 = 1.35
+var drift_boost_power2 = 1.35
 var shield_timer = 0.0
 var shield_timer2 = 0.0
 var ai_slow_timer = 0.0
@@ -842,6 +844,8 @@ func _start_race():
 	drift_charge2 = 0.0
 	drift_boost_timer = 0.0
 	drift_boost_timer2 = 0.0
+	drift_boost_power1 = 1.35
+	drift_boost_power2 = 1.35
 	shield_timer = 0.0
 	shield_timer2 = 0.0
 	ai_slow_timer = 0.0
@@ -1568,7 +1572,7 @@ func _drive_player_one(delta):
 	if abs(speed) > 0.5:
 		kart.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
-	var effective_speed = speed * (1.65 if boost_timer > 0.0 else (1.35 if drift_boost_timer > 0.0 else 1.0))
+	var effective_speed = speed * (1.65 if boost_timer > 0.0 else (drift_boost_power1 if drift_boost_timer > 0.0 else 1.0))
 	kart.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
 	var jump_pressed = Input.is_action_pressed("jump") or web_controls.jump
 	if jump_pressed and not web_jump_previous and kart.translation.y <= 0.66:
@@ -1590,7 +1594,7 @@ func _drive_player_two(delta):
 	if abs(speed2) > 0.5:
 		kart2.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed2))
 	var forward = -kart2.global_transform.basis.z
-	var effective_speed = speed2 * (1.65 if boost_timer2 > 0.0 else (1.35 if drift_boost_timer2 > 0.0 else 1.0))
+	var effective_speed = speed2 * (1.65 if boost_timer2 > 0.0 else (drift_boost_power2 if drift_boost_timer2 > 0.0 else 1.0))
 	kart2.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
 	var jump_pressed = web_controls2.jump
 	if jump_pressed and not kart2_jump_previous and kart2.translation.y <= 0.66:
@@ -1745,7 +1749,9 @@ func _check_drift(delta):
 	if drifting1:
 		drift_charge = min(2.0,drift_charge+delta)
 	elif drift_charge > 0.35:
-		drift_boost_timer = max(drift_boost_timer,0.55 + drift_charge*0.35)
+		var drift_level1 = 1 if drift_charge < 0.85 else (2 if drift_charge < 1.5 else 3)
+		drift_boost_power1 = [1.35,1.48,1.62][drift_level1-1]
+		drift_boost_timer = max(drift_boost_timer,0.65 + float(drift_level1)*0.32)
 		drift_charge = 0.0
 	else:
 		drift_charge = 0.0
@@ -1755,7 +1761,9 @@ func _check_drift(delta):
 		if drifting2:
 			drift_charge2 = min(2.0,drift_charge2+delta)
 		elif drift_charge2 > 0.35:
-			drift_boost_timer2 = max(drift_boost_timer2,0.55 + drift_charge2*0.35)
+			var drift_level2 = 1 if drift_charge2 < 0.85 else (2 if drift_charge2 < 1.5 else 3)
+			drift_boost_power2 = [1.35,1.48,1.62][drift_level2-1]
+			drift_boost_timer2 = max(drift_boost_timer2,0.65 + float(drift_level2)*0.32)
 			drift_charge2 = 0.0
 		else:
 			drift_charge2 = 0.0
