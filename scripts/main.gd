@@ -106,7 +106,7 @@ const UPGRADE_MAX_LEVEL = 3
 const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
 var kart_paint_index = -1
 var paint_select = null
-const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE"]
+const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE","ORBE","PIEGE"]
 var held_item = 0
 var held_item2 = 0
 var drift_charge = 0.0
@@ -119,6 +119,8 @@ var ai_slow_timer = 0.0
 var collision_cooldown1 = 0.0
 var collision_cooldown2 = 0.0
 var coin_items = []
+var projectiles = []
+var item_traps = []
 var collected_coins = 0
 
 func _ready():
@@ -1046,6 +1048,8 @@ func _process(delta):
 	if not race_started:
 		return
 	race_time += delta
+	_update_projectiles(delta)
+	_update_item_traps(delta)
 	for i in range(ai_karts.size()):
 		var bot = ai_karts[i]
 		var route = bot.get_meta("route_points")
@@ -1171,7 +1175,7 @@ func _check_bonus_pickups():
 		if not is_instance_valid(item):
 			continue
 		if held_item == 0 and kart.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
-			held_item = randi() % 3 + 1
+			held_item = randi() % 5 + 1
 			item.queue_free()
 			bonus_items.erase(item)
 			collected_items += 1
@@ -1179,7 +1183,7 @@ func _check_bonus_pickups():
 	if game_mode == 2 and kart2 and held_item2 == 0:
 		for item in bonus_items:
 			if is_instance_valid(item) and kart2.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
-				held_item2 = randi() % 3 + 1
+				held_item2 = randi() % 5 + 1
 				item.queue_free()
 				bonus_items.erase(item)
 				collected_items += 1
@@ -1255,20 +1259,121 @@ func _check_item_buttons():
 	web_item2_previous = web_controls2.item
 
 func _apply_item(player_id,item_id):
-	if player_id == 1:
-		if item_id == 1:
+	var source_kart = kart if player_id == 1 else kart2
+	if source_kart == null:
+		return
+	if item_id == 1:
+		if player_id == 1:
 			boost_timer = max(boost_timer,2.6)
-		elif item_id == 2:
-			shield_timer = 5.0
-		elif item_id == 3:
-			ai_slow_timer = 2.4
-	else:
-		if item_id == 1:
+		else:
 			boost_timer2 = max(boost_timer2,2.6)
-		elif item_id == 2:
+	elif item_id == 2:
+		if player_id == 1:
+			shield_timer = 5.0
+		else:
 			shield_timer2 = 5.0
-		elif item_id == 3:
-			ai_slow_timer = 2.4
+	elif item_id == 3:
+		ai_slow_timer = max(ai_slow_timer,2.4)
+		if game_mode == 2:
+			if player_id == 1 and shield_timer2 <= 0.0:
+				speed2 = max(0.0,speed2-6.0)
+			elif player_id == 2 and shield_timer <= 0.0:
+				speed = max(0.0,speed-6.0)
+	elif item_id == 4:
+		_launch_energy_orb(player_id,source_kart)
+	elif item_id == 5:
+		_drop_item_trap(player_id,source_kart)
+
+func _launch_energy_orb(player_id,source_kart):
+	var orb = MeshInstance.new()
+	var mesh = SphereMesh.new()
+	mesh.radius = 0.72
+	mesh.height = 1.44
+	orb.mesh = mesh
+	orb.material_override = _material(Color(0.20,0.85,1.0) if player_id == 1 else Color(1.0,0.48,0.16))
+	var forward = -source_kart.global_transform.basis.z
+	orb.translation = source_kart.global_transform.origin + forward * 2.8 + Vector3(0,1.0,0)
+	add_child(orb)
+	projectiles.append({"node":orb,"velocity":forward*25.0,"owner":player_id,"life":2.4})
+
+func _drop_item_trap(player_id,source_kart):
+	var trap = MeshInstance.new()
+	var mesh = CylinderMesh.new()
+	mesh.top_radius = 0.85
+	mesh.bottom_radius = 0.85
+	mesh.height = 0.32
+	trap.mesh = mesh
+	trap.material_override = _material(Color(1.0,0.32,0.12) if player_id == 1 else Color(0.9,0.25,0.85))
+	var backward = source_kart.global_transform.basis.z
+	trap.translation = source_kart.global_transform.origin + backward*3.0 + Vector3(0,0.28,0)
+	add_child(trap)
+	item_traps.append({"node":trap,"owner":player_id,"life":12.0})
+
+func _update_projectiles(delta):
+	var index = projectiles.size()-1
+	while index >= 0:
+		var shot = projectiles[index]
+		var node = shot.node
+		if not is_instance_valid(node):
+			projectiles.remove(index)
+			index -= 1
+			continue
+		node.translation += shot.velocity*delta
+		node.rotate_y(delta*4.0)
+		shot.life -= delta
+		var hit = false
+		for bot in ai_karts:
+			if is_instance_valid(bot) and node.global_transform.origin.distance_to(bot.global_transform.origin) < 2.0:
+				ai_slow_timer = max(ai_slow_timer,2.8)
+				hit = true
+				break
+		if not hit and game_mode == 2:
+			if shot.owner == 1 and kart2 and node.global_transform.origin.distance_to(kart2.global_transform.origin) < 2.2:
+				if shield_timer2 <= 0.0:
+					speed2 = max(0.0,speed2-8.0)
+					hit = true
+				else:
+					hit = true
+			elif shot.owner == 2 and kart and node.global_transform.origin.distance_to(kart.global_transform.origin) < 2.2:
+				if shield_timer <= 0.0:
+					speed = max(0.0,speed-8.0)
+					hit = true
+				else:
+					hit = true
+		if hit or shot.life <= 0.0:
+			node.queue_free()
+			projectiles.remove(index)
+		index -= 1
+
+func _update_item_traps(delta):
+	var index = item_traps.size()-1
+	while index >= 0:
+		var trap_data = item_traps[index]
+		var node = trap_data.node
+		if not is_instance_valid(node):
+			item_traps.remove(index)
+			index -= 1
+			continue
+		node.rotate_y(delta*1.2)
+		trap_data.life -= delta
+		var triggered = false
+		if trap_data.owner != 1 and kart and kart.global_transform.origin.distance_to(node.global_transform.origin) < 2.0:
+			if shield_timer <= 0.0:
+				speed = max(0.0,speed-7.0)
+			triggered = true
+		if trap_data.owner != 2 and game_mode == 2 and kart2 and kart2.global_transform.origin.distance_to(node.global_transform.origin) < 2.0:
+			if shield_timer2 <= 0.0:
+				speed2 = max(0.0,speed2-7.0)
+			triggered = true
+		for bot in ai_karts:
+			if is_instance_valid(bot) and bot.global_transform.origin.distance_to(node.global_transform.origin) < 1.8:
+				ai_slow_timer = max(ai_slow_timer,2.0)
+				triggered = true
+				break
+		if triggered or trap_data.life <= 0.0:
+			node.queue_free()
+			item_traps.remove(index)
+		index -= 1
 
 func _update_laps(second_player = false):
 	var start = _track_points()[0]
