@@ -387,7 +387,7 @@ func _show_menu():
 	panel.add_child(format_select)
 
 	var info = Label.new()
-	info.text = "16 PILOTES  •  12 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
+	info.text = "16 PILOTES  •  18 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
 	info.rect_position = Vector2(60,355)
 	info.rect_size = Vector2(350,70)
 	info.align = Label.ALIGN_CENTER
