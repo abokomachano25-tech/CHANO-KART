@@ -1012,6 +1012,35 @@ func _build_track_route(road,accent):
 		segment.rotation.y = atan2(delta.x,delta.z)
 		segment.material_override = road
 		add_child(segment)
+	# Bordures bicolores et pointillés centraux pour mieux lire la piste à distance.
+	var curb_material = _material(accent.albedo_color.lightened(0.12))
+	var dark_curb_material = _material(Color(0.92,0.94,1.0))
+	for i in range(points.size()):
+		var a = points[i]
+		var b = points[(i+1)%points.size()]
+		var delta = b-a
+		var segment_length = delta.length()
+		var yaw = atan2(delta.x,delta.z)
+		var side = Vector3(cos(yaw),0,-sin(yaw))
+		for edge in [-1,1]:
+			var curb = MeshInstance.new()
+			var curb_mesh = CubeMesh.new()
+			curb_mesh.size = Vector3(0.62,0.16,segment_length+0.25)
+			curb.mesh = curb_mesh
+			curb.translation = (a+b)*0.5 + side*float(edge)*(ROAD_WIDTH*0.5-0.05) + Vector3(0,0.16,0)
+			curb.rotation.y = yaw
+			curb.material_override = curb_material if i%2==0 else dark_curb_material
+			add_child(curb)
+		var dash_count = int(segment_length/8.0)
+		for dash_index in range(dash_count):
+			var dash = MeshInstance.new()
+			var dash_mesh = CubeMesh.new()
+			dash_mesh.size = Vector3(0.16,0.035,2.2)
+			dash.mesh = dash_mesh
+			dash.translation = a.linear_interpolate(b,(float(dash_index)+0.5)/float(max(1,dash_count))) + Vector3(0,0.15,0)
+			dash.rotation.y = yaw
+			dash.material_override = dark_curb_material
+			add_child(dash)
 	var start = points[0]
 	var direction = points[1] - start
 	var line = MeshInstance.new()
@@ -1288,7 +1317,7 @@ func _build_player():
 	var player_color = CHARACTERS[selected_character].color
 	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
 		player_color = KART_PAINTS[kart_paint_index]
-	_make_kart_model(kart,player_color,kart_body_index)
+	_make_kart_model(kart,player_color,kart_body_index,selected_character)
 	_add_upgrade_visuals(kart)
 	var collision = CollisionShape.new()
 	var shape = BoxShape.new()
@@ -1317,7 +1346,7 @@ func _build_player2():
 	var player2_color = CHARACTERS[selected_character2].color
 	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
 		player2_color = KART_PAINTS[kart_paint_index]
-	_make_kart_model(kart2,player2_color,kart_body_index)
+	_make_kart_model(kart2,player2_color,kart_body_index,selected_character2)
 	_add_upgrade_visuals(kart2)
 	var collision2 = CollisionShape.new()
 	var shape2 = BoxShape.new()
@@ -1344,7 +1373,7 @@ func _build_ai():
 	for i in range(_ai_racer_count()):
 		var bot = Spatial.new()
 		add_child(bot)
-		_make_kart_model(bot,colors[i % colors.size()],i+1)
+		_make_kart_model(bot,colors[i % colors.size()],(i+1)%KART_NAMES.size(),(selected_character+i+1)%CHARACTERS.size())
 		var grid_progress = 1.0+float(i)*0.62
 		bot.set_meta("phase",grid_progress)
 		bot.set_meta("total_progress",grid_progress)
@@ -1361,7 +1390,7 @@ func _build_ai():
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
-func _make_kart_model(parent,color,body_style = 0):
+func _make_kart_model(parent,color,body_style = 0,pilot_index = 0):
 	# Petit pilote stylise, construit avec des primitives legeres.
 	var driver_body = MeshInstance.new()
 	var driver_mesh = SphereMesh.new()
@@ -1379,6 +1408,24 @@ func _make_kart_model(parent,color,body_style = 0):
 	helmet.translation = Vector3(0,1.15,-0.05)
 	helmet.material_override = _material(color.lightened(0.18))
 	parent.add_child(helmet)
+	# Chaque pilote reçoit une crête de casque et des protections latérales distinctes.
+	var helmet_accent = _material(color.lightened(0.38))
+	var crest = MeshInstance.new()
+	var crest_mesh = CubeMesh.new()
+	crest_mesh.size = Vector3(0.12,0.16 + float(int(pilot_index)%4)*0.07,0.48)
+	crest.mesh = crest_mesh
+	crest.translation = Vector3(0,1.48,-0.02)
+	crest.material_override = helmet_accent
+	parent.add_child(crest)
+	for side in [-1,1]:
+		var ear_guard = MeshInstance.new()
+		var ear_mesh = SphereMesh.new()
+		ear_mesh.radius = 0.13 + float(int(pilot_index)%3)*0.025
+		ear_mesh.height = 0.22
+		ear_guard.mesh = ear_mesh
+		ear_guard.translation = Vector3(float(side)*0.29,1.12,-0.02)
+		ear_guard.material_override = helmet_accent
+		parent.add_child(ear_guard)
 	var visor = MeshInstance.new()
 	var visor_mesh = CubeMesh.new()
 	visor_mesh.size = Vector3(0.42,0.12,0.12)
