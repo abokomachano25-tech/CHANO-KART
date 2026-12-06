@@ -1306,9 +1306,9 @@ func _build_ai():
 		bot.set_meta("total_progress",grid_progress)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
 		# Chaque rival possède un tempérament de conduite distinct.
-		var personality_speed = [1.02,0.98,1.04][i]
-		var personality_lane = [0.75,1.45,1.05][i]
-		var personality_frequency = [1.25,1.8,2.25][i]
+		var personality_speed = [1.02,0.98,1.04,0.96,1.06,1.0,0.94][i]
+		var personality_lane = [0.75,1.45,1.05,1.7,0.9,1.3,0.6][i]
+		var personality_frequency = [1.25,1.8,2.25,1.55,2.5,1.05,2.0][i]
 		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale*personality_speed)
 		bot.set_meta("personality_lane",personality_lane)
 		bot.set_meta("personality_frequency",personality_frequency)
