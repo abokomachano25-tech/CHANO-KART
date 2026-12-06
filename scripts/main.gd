@@ -323,6 +323,7 @@ func _build_track():
 	var road = _material(track.road)
 	var accent = _material(track.accent)
 	_build_track_route(road,accent)
+	_add_shortcuts(track.road,track.accent)
 	_add_scenery(track.prop,track.accent)
 	_add_track_landmarks(track.prop,track.accent)
 	_add_race_features(track.accent)
@@ -379,6 +380,28 @@ func _build_track_route(road,accent):
 	line.rotation.y = atan2(direction.x,direction.z)
 	line.material_override = _material(Color(1,1,1))
 	add_child(line)
+
+func _add_shortcuts(road_color,accent_color):
+	# Quatre circuits cachent des voies plus étroites qui coupent un virage.
+	if not selected_track in [2,5,8,11]:
+		return
+	var route = _track_points()
+	var road = _material(road_color.lightened(0.08))
+	var marker = _material(accent_color.lightened(0.25))
+	for start_index in [1,4]:
+		var a = route[start_index]
+		var b = route[(start_index+2) % route.size()]
+		var delta = b-a
+		var shortcut = MeshInstance.new()
+		var mesh = CubeMesh.new()
+		mesh.size = Vector3(ROAD_WIDTH*0.58,0.27,delta.length()+2.0)
+		shortcut.mesh = mesh
+		shortcut.translation = (a+b)*0.5 + Vector3(0,0.02,0)
+		shortcut.rotation.y = atan2(delta.x,delta.z)
+		shortcut.material_override = road
+		add_child(shortcut)
+		for endpoint in [a,b]:
+			_add_box(endpoint+Vector3(0,1.2,0),Vector3(0.55,2.4,0.55),marker)
 
 func _add_race_features(accent_color):
 	var route = _track_points()
