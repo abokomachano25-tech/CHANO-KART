@@ -381,19 +381,34 @@ func _build_track_route(road,accent):
 	add_child(line)
 
 func _add_race_features(accent_color):
+	var route = _track_points()
 	var turbo_material = _material(accent_color.lightened(0.25))
-	for z in [-TRACK_HALF_Z, TRACK_HALF_Z]:
-		_add_box(Vector3(0,0.22,z),Vector3(8,0.16,ROAD_WIDTH-1.0),turbo_material)
+	for index in [1,4]:
+		var a = route[index % route.size()]
+		var b = route[(index+1) % route.size()]
+		var middle = a.linear_interpolate(b,0.5)
+		var direction = b-a
+		var yaw = atan2(direction.x,direction.z)
+		var strip = MeshInstance.new()
+		var strip_mesh = CubeMesh.new()
+		strip_mesh.size = Vector3(7,0.16,ROAD_WIDTH-1.0)
+		strip.mesh = strip_mesh
+		strip.translation = middle + Vector3(0,0.22,0)
+		strip.rotation.y = yaw
+		strip.material_override = turbo_material
+		add_child(strip)
 		var ramp = MeshInstance.new()
 		var ramp_mesh = CubeMesh.new()
-		ramp_mesh.size = Vector3(7,0.55,4)
+		ramp_mesh.size = Vector3(6,0.5,4)
 		ramp.mesh = ramp_mesh
-		ramp.translation = Vector3(18,0.32,z + (4 if z < 0 else -4))
-		ramp.rotation.x = -0.13 if z < 0 else 0.13
+		ramp.translation = a.linear_interpolate(b,0.72) + Vector3(0,0.30,0)
+		ramp.rotation.y = yaw
+		ramp.rotation.x = -0.12
 		ramp.material_override = _material(accent_color.darkened(0.2))
 		add_child(ramp)
 	bonus_items.clear()
-	for pos in [Vector3(-22,1,-TRACK_HALF_Z),Vector3(22,1,-TRACK_HALF_Z),Vector3(TRACK_HALF_X,1,0),Vector3(0,1,TRACK_HALF_Z),Vector3(-TRACK_HALF_X,1,0)]:
+	for index in range(1,route.size(),2):
+		var pos = route[index] + Vector3(0,1.25,0)
 		var item = MeshInstance.new()
 		var crystal = PrismMesh.new()
 		crystal.size = Vector3(1.5,2.0,1.5)
@@ -544,7 +559,7 @@ func _build_ai():
 		var bot = Spatial.new()
 		add_child(bot)
 		_make_kart_model(bot,colors[i])
-		bot.set_meta("phase",float(i)*0.16)
+		bot.set_meta("phase",1.0+float(i)*0.55)
 		bot.set_meta("speed",0.42 + float(i)*0.045)
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
