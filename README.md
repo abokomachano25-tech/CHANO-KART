@@ -9,7 +9,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - **Difficulté des adversaires IA** : facile, normale ou expert, avec vitesse adaptée.
 - **Classement de course** : progression comparée des deux joueurs et des trois IA, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
-- **12 circuits** avec tracés fermés et virages différents (pas uniquement des changements de couleurs).
+- **18 circuits originaux** avec tracés fermés et virages différents, dont six pistes surréalistes : TOYBOX TORNADO, UPSIDE-DOWN METRO, MUSHROOM CLOUDS, CLOCKWORK CARNIVAL, BUBBLE PLANET et MIRROR MAZE.
 - Trois adversaires IA qui suivent le tracé, changent légèrement de trajectoire et varient leur allure.
 - Karts et pilotes 3D stylisés à partir de primitives légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
@@ -66,6 +66,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 - Équilibrage des objets, du dérapage et des collisions à tester sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
+- Les six nouveaux circuits surréalistes ont des décors dédiés et des tracés propres ; leurs raccourcis, rampes et trajectoires doivent encore être testés en jeu sur la TV.
 - IA avec dépassements, classement et difficulté progressive.
 - Effets sonores et musique originaux.
 - Tests de stabilité et optimisation sur la TV réelle.
