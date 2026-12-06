@@ -11,7 +11,9 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
 - Bandes turbo, rampes de saut, pièces à ramasser et capsules donnant un objet aléatoire.
-- Trois objets originaux : turbo instantané, bouclier anti-collision et onde qui ralentit temporairement les adversaires IA.
+- Cinq objets originaux : turbo instantané, bouclier défensif, onde de ralentissement, orbe d'énergie à lancer et piège déposé derrière le kart.
+- Les projectiles peuvent toucher les adversaires IA ou l'autre joueur en écran partagé ; le bouclier absorbe les impacts et les pièges.
+- Les capsules donnent aléatoirement l'un des cinq objets ; chaque joueur utilise son objet avec le bouton OBJET de sa manette.
 - Dérapage contrôlé : maintenir DÉRAPAGE en tournant puis relâcher pour déclencher un mini-turbo.
 - Garage CHANO : moteur, accélération et tenue de route améliorables sur trois niveaux, avec sauvegarde locale.
 - Peintures personnalisées pour le kart, sauvegardées sur la TV.
