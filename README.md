@@ -105,3 +105,22 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 - IA avec dépassements, classement et difficulté progressive.
 - Effets sonores et musique originaux.
 - Tests de stabilité et optimisation sur la TV réelle.
+
+
+## Vérification avant le premier test sur Android TV
+
+Cette version doit être considérée comme une version de test, même si l'export Android passe.
+
+### Parcours de test conseillé
+1. Installer l'APK sur la TV Android et vérifier que l'application s'ouvre sans écran noir.
+2. Parcourir le menu avec les flèches de la télécommande et valider les sélections avec OK.
+3. Lancer une course en solo, terminer les 3 tours et vérifier l'écran des résultats.
+4. Revenir au menu et vérifier que les pièces, les courses, les victoires et les succès sont affichés.
+5. Ouvrir le garage, la boutique d'objets et la boutique des tenues; acheter un élément si le solde le permet.
+6. Fermer puis relancer le jeu pour vérifier que les achats et la progression sont conservés.
+7. Tester le Grand Prix et les six courses successives.
+8. Tester le mode deux joueurs, puis connecter les deux iPhones au point d'accès Wi-Fi de la TV et ouvrir l'adresse locale affichée dans le jeu.
+9. Vérifier la fluidité, la température et la stabilité après plusieurs courses.
+
+### Compatibilité
+Le projet vise Android TV avec rendu GLES2 et des réglages prudents pour les appareils modestes. Le succès de compilation ne garantit pas le fonctionnement sur chaque modèle : les contrôles, le réseau local, la mémoire et les performances doivent être vérifiés sur les téléviseurs réels.
