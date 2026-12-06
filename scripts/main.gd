@@ -562,10 +562,26 @@ func _load_progress():
 		item_inventory = save.get_value("shop","inventory",item_inventory)
 		equipped_outfits = save.get_value("outfits","equipped",equipped_outfits)
 		owned_outfits = save.get_value("outfits","owned",owned_outfits)
+	_sanitize_outfit_progress()
+
+func _sanitize_outfit_progress():
+	# Protege les donnees de tenues contre une ancienne sauvegarde incomplete.
+	if typeof(equipped_outfits) != TYPE_ARRAY:
+		equipped_outfits = []
+	if typeof(owned_outfits) != TYPE_DICTIONARY:
+		owned_outfits = {}
 	while equipped_outfits.size() < CHARACTERS.size():
 		equipped_outfits.append(0)
+	if equipped_outfits.size() > CHARACTERS.size():
+		equipped_outfits.resize(CHARACTERS.size())
 	for i in range(CHARACTERS.size()):
+		var outfit_id = int(equipped_outfits[i])
+		outfit_id = clamp(outfit_id,0,OUTFIT_NAMES.size()-1)
+		var key = str(i) + "_" + str(outfit_id)
 		owned_outfits[str(i) + "_0"] = true
+		if not bool(owned_outfits.get(key,outfit_id == 0)):
+			outfit_id = 0
+		equipped_outfits[i] = outfit_id
 
 func _save_progress():
 	var save = ConfigFile.new()
@@ -895,10 +911,13 @@ func _refresh_outfit_shop():
 		outfit_action_button.disabled = wallet_coins < OUTFIT_PRICES[pending_outfit_style]
 
 func _buy_or_equip_outfit():
+	pending_outfit_character = clamp(pending_outfit_character,0,CHARACTERS.size()-1)
+	pending_outfit_style = clamp(pending_outfit_style,0,OUTFIT_NAMES.size()-1)
 	var key = str(pending_outfit_character) + "_" + str(pending_outfit_style)
 	if not bool(owned_outfits.get(key,pending_outfit_style == 0)):
 		var price = OUTFIT_PRICES[pending_outfit_style]
 		if wallet_coins < price:
+			_refresh_outfit_shop()
 			return
 		wallet_coins -= price
 		owned_outfits[key] = true
