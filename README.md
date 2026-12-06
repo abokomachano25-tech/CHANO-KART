@@ -67,6 +67,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
 - Les six nouveaux circuits surréalistes ont des décors dédiés et des tracés propres ; leurs raccourcis, rampes et trajectoires doivent encore être testés en jeu sur la TV.
+- Sur ces six pistes, des zones d’anomalie colorées ralentissent temporairement le kart au contact ; le placement et l’équilibrage sont à tester sur la TV.
 - IA avec dépassements, classement et difficulté progressive.
 - Effets sonores et musique originaux.
 - Tests de stabilité et optimisation sur la TV réelle.
