@@ -58,6 +58,15 @@ Le projet vise plusieurs générations de téléviseurs Android TV, et pas un se
 
 **Limite de compatibilité :** aucun APK ne peut garantir le fonctionnement sur absolument toutes les télévisions. Le téléviseur doit disposer d'Android TV/Android compatible, d'un processeur ARM pris en charge et d'un pilote graphique acceptant OpenGL ES 2.0. Les appareils très anciens ou fortement modifiés devront être testés séparément. La compatibilité réelle doit être validée sur plusieurs marques et résolutions.
 
+### Boutique des tenues des pilotes
+
+- **90 tenues alternatives** : trois tenues achetables pour chacun des 30 personnages, en plus de sa tenue de base gratuite.
+- Trois styles visuels : combinaison néon, tenue d'aventure avec sac à dos et armure de champion avec insigne.
+- Prix des tenues : 80, 140 et 220 pièces ; chaque tenue est achetée séparément pour le personnage choisi.
+- Boutique accessible depuis le menu principal, avec sélection du personnage, aperçu descriptif du style, prix et état (à acheter, possédée ou équipée).
+- Les tenues achetées, le portefeuille et la tenue équipée de chaque personnage sont sauvegardés localement.
+- Les deux joueurs peuvent choisir des personnages dont les tenues sont conservées individuellement.
+
 ### Carrière et records locaux
 
 - Statistiques de carrière sauvegardées sur l'appareil : courses terminées, victoires et podiums.
