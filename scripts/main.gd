@@ -120,6 +120,15 @@ var ramp_cooldown = 0.0
 var turbo_positions = []
 var ramp_positions = []
 var track_hazard_positions = []
+var shortcut_positions = []
+var shortcut_cooldown1 = 0.0
+var shortcut_cooldown2 = 0.0
+var event_timer = 0.0
+var event_remaining = 0.0
+var event_active = false
+var event_position = Vector3.ZERO
+var event_mesh = null
+var event_label = null
 var hazard_cooldown1 = 0.0
 var hazard_cooldown2 = 0.0
 var bonus_items = []
@@ -812,6 +821,14 @@ func _start_race():
 	player1_finish_time = 0.0
 	player2_finish_time = 0.0
 	race_time = 0.0
+	event_timer = 0.0
+	event_remaining = 0.0
+	event_active = false
+	if is_instance_valid(event_mesh):
+		event_mesh.queue_free()
+	event_mesh = null
+	shortcut_cooldown1 = 0.0
+	shortcut_cooldown2 = 0.0
 	boost_timer = 0.0
 	collected_items = 0
 	collected_coins = 0
@@ -959,14 +976,15 @@ func _build_track_route(road,accent):
 	add_child(line)
 
 func _add_shortcuts(road_color,accent_color):
-	# Quatre circuits cachent des voies plus étroites qui coupent un virage.
-	if not (selected_track in [2,5,8,11]):
+	# Les raccourcis secrets sont signalés par des bornes discrètes et donnent un mini-turbo.
+	shortcut_positions.clear()
+	if not (selected_track in [2,5,8,11,18,20,24,27]):
 		return
 	var route = _track_points()
 	var road = _material(road_color.lightened(0.08))
 	var marker = _material(accent_color.lightened(0.25))
 	for start_index in [1,4]:
-		var a = route[start_index]
+		var a = route[start_index % route.size()]
 		var b = route[(start_index+2) % route.size()]
 		var delta = b-a
 		var shortcut = MeshInstance.new()
@@ -977,6 +995,8 @@ func _add_shortcuts(road_color,accent_color):
 		shortcut.rotation.y = atan2(delta.x,delta.z)
 		shortcut.material_override = road
 		add_child(shortcut)
+		var shortcut_midpoint = (a+b)*0.5
+		shortcut_positions.append(shortcut_midpoint)
 		for endpoint in [a,b]:
 			_add_box(endpoint+Vector3(0,1.2,0),Vector3(0.55,2.4,0.55),marker)
 
@@ -1390,6 +1410,12 @@ func _build_race_hud():
 		hud2.rect_size = Vector2(900,34)
 		hud2.add_color_override("font_color",Color(1.0,0.65,0.22))
 		race_layer.add_child(hud2)
+	event_label = Label.new()
+	event_label.rect_position = Vector2(925,14)
+	event_label.rect_size = Vector2(420,32)
+	event_label.align = Label.ALIGN_RIGHT
+	event_label.add_color_override("font_color",Color(1.0,0.82,0.22))
+	race_layer.add_child(event_label)
 	var hint = Label.new()
 	hint.text = "ACCELERER  |  SAUTER  |  DERAPAGE + VIRAGE = MINI-TURBO  |  OBJET POUR UTILISER" if game_mode == 1 else "2 JOUEURS : GAMEPAD 1 ET 2  |  DERAPAGE = MINI-TURBO  |  OBJET POUR UTILISER"
 	hint.rect_position = Vector2(25,735)
@@ -1439,6 +1465,7 @@ func _process(delta):
 	race_time += delta
 	_update_projectiles(delta)
 	_update_item_traps(delta)
+	_update_track_event(delta)
 	# Progression humaine utilisée pour ajuster légèrement le rythme des IA.
 	var human_progress = _kart_route_progress(kart,lap)
 	if game_mode == 2 and kart2:
@@ -1515,6 +1542,7 @@ func _physics_process(delta):
 	_check_item_buttons()
 	_check_ai_collisions()
 	_check_turbo_strips()
+	_check_secret_shortcuts()
 	_check_ramps()
 	_check_track_hazards()
 	_update_laps()
@@ -1573,6 +1601,73 @@ func _check_turbo_strips():
 			boost_timer = max(boost_timer,1.5)
 			turbo_cooldown = 2.5
 			return
+
+func _check_secret_shortcuts():
+	shortcut_cooldown1 = max(0.0,shortcut_cooldown1-get_physics_process_delta_time())
+	shortcut_cooldown2 = max(0.0,shortcut_cooldown2-get_physics_process_delta_time())
+	for pos in shortcut_positions:
+		if shortcut_cooldown1 <= 0.0 and kart and Vector2(kart.translation.x-pos.x,kart.translation.z-pos.z).length() < 4.2:
+			boost_timer = max(boost_timer,2.0)
+			collected_coins += 2
+			shortcut_cooldown1 = 3.0
+		if game_mode == 2 and shortcut_cooldown2 <= 0.0 and kart2 and Vector2(kart2.translation.x-pos.x,kart2.translation.z-pos.z).length() < 4.2:
+			boost_timer2 = max(boost_timer2,2.0)
+			collected_coins += 2
+			shortcut_cooldown2 = 3.0
+
+func _update_track_event(delta):
+	if event_active:
+		event_remaining = max(0.0,event_remaining-delta)
+		if is_instance_valid(event_mesh):
+			event_mesh.rotate_y(delta*2.2)
+			var pulse = 1.0 + 0.12*sin(race_time*5.0)
+			event_mesh.scale = Vector3(pulse,pulse,pulse)
+		if kart and Vector2(kart.translation.x-event_position.x,kart.translation.z-event_position.z).length() < 2.8:
+			_collect_track_event(1)
+		elif game_mode == 2 and kart2 and Vector2(kart2.translation.x-event_position.x,kart2.translation.z-event_position.z).length() < 2.8:
+			_collect_track_event(2)
+		elif event_remaining <= 0.0:
+			_clear_track_event()
+	else:
+		event_timer += delta
+		if event_timer >= 24.0:
+			_spawn_track_event()
+
+func _spawn_track_event():
+	var route = _track_points()
+	var route_index = int(fposmod(float(int(race_time/24.0)*3+2),float(route.size())))
+	event_position = route[route_index]
+	event_mesh = MeshInstance.new()
+	var event_shape = SphereMesh.new()
+	event_shape.radius = 1.05
+	event_shape.height = 2.1
+	event_mesh.mesh = event_shape
+	event_mesh.translation = event_position + Vector3(0,1.55,0)
+	event_mesh.material_override = _material(Color(1.0,0.78,0.12))
+	add_child(event_mesh)
+	event_active = true
+	event_remaining = 11.0
+	event_timer = 0.0
+	if event_label:
+		event_label.text = "EVENEMENT BONUS : attrape l'orbe !"
+
+func _collect_track_event(player_number):
+	if player_number == 1:
+		boost_timer = max(boost_timer,3.0)
+	else:
+		boost_timer2 = max(boost_timer2,3.0)
+	collected_items += 1
+	collected_coins += 5
+	if event_label:
+		event_label.text = "BONUS RECUPERE : TURBO + 5 PIECES"
+	_clear_track_event()
+
+func _clear_track_event():
+	if is_instance_valid(event_mesh):
+		event_mesh.queue_free()
+	event_mesh = null
+	event_active = false
+	event_remaining = 0.0
 
 func _check_track_hazards():
 	hazard_cooldown1 = max(0.0,hazard_cooldown1-get_physics_process_delta_time())
@@ -1998,6 +2093,28 @@ func _finish_race(winner = 1):
 	result.align = Label.ALIGN_CENTER
 	result.add_color_override("font_color",Color(0.25,0.9,1.0))
 	race_layer.add_child(result)
+	# Entrée en scène animée du résultat, légère pour les téléviseurs modestes.
+	result.rect_pivot_offset = result.rect_size * 0.5
+	result.rect_scale = Vector2(0.84,0.84)
+	result.modulate.a = 0.0
+	var result_tween = Tween.new()
+	race_layer.add_child(result_tween)
+	result_tween.interpolate_property(result,"rect_scale",Vector2(0.84,0.84),Vector2(1,1),0.55,Tween.TRANS_BACK,Tween.EASE_OUT)
+	result_tween.interpolate_property(result,"modulate:a",0.0,1.0,0.35,Tween.TRANS_LINEAR,Tween.EASE_OUT)
+	result_tween.start()
+	var podium = Label.new()
+	podium.text = "1ER  CHAMPION     |     2E  FINALISTE     |     3E  PODIUM"
+	podium.rect_position = Vector2(300,510)
+	podium.rect_size = Vector2(766,34)
+	podium.align = Label.ALIGN_CENTER
+	podium.add_color_override("font_color",Color(1.0,0.78,0.22))
+	race_layer.add_child(podium)
+	podium.rect_pivot_offset = podium.rect_size * 0.5
+	podium.rect_scale = Vector2(0.8,0.8)
+	var podium_tween = Tween.new()
+	race_layer.add_child(podium_tween)
+	podium_tween.interpolate_property(podium,"rect_scale",Vector2(0.8,0.8),Vector2(1,1),0.45,Tween.TRANS_BACK,Tween.EASE_OUT,0.25)
+	podium_tween.start()
 	var back = Button.new()
 	if cup_active and cup_race_index < CUP_RACES-1:
 		back.text = "COURSE SUIVANTE"
