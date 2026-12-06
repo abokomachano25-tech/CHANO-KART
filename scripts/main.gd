@@ -201,7 +201,7 @@ var shop_layer = null
 var shop_coin_label = null
 var shop_item_labels = []
 var shop_item_buttons = []
-const SHOP_ITEM_COSTS = [0,0,0,0,0,0,120,150,180,200,100]
+const SHOP_ITEM_COSTS = [0,0,0,0,0,0,25,30,35,40,15]
 const SHOP_ITEM_NAMES = ["","","","","","","SURBOOST","SUPER BOUCLIER","ONDE DE CHOC","REPARATION EXPRESS","BONUS DE PIECES"]
 const SHOP_ITEM_DESCRIPTIONS = ["","","","","","","Grande accélération temporaire","Protection renforcée pendant 8 secondes","Repousse et ralentit les concurrents proches","Récupère immédiatement de la vitesse","Ajoute 3 pièces à ta récompense"]
 
