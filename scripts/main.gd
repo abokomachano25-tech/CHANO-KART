@@ -1300,7 +1300,7 @@ func _build_ai():
 	for i in range(_ai_racer_count()):
 		var bot = Spatial.new()
 		add_child(bot)
-		_make_kart_model(bot,colors[i % colors.size()],(i+1)%5)
+		_make_kart_model(bot,colors[i % colors.size()],i+1)
 		var grid_progress = 1.0+float(i)*0.62
 		bot.set_meta("phase",grid_progress)
 		bot.set_meta("total_progress",grid_progress)
@@ -1344,15 +1344,15 @@ func _make_kart_model(parent,color,body_style = 0):
 	parent.add_child(visor)
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
-	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15)]
-	body_mesh.size = body_sizes[clamp(int(body_style),0,4)]
+	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15),Vector3(1.55,0.62,3.15),Vector3(2.2,0.58,2.0),Vector3(1.75,0.88,2.45)]
+	body_mesh.size = body_sizes[clamp(int(body_style),0,7)]
 	body.mesh = body_mesh
 	body.material_override = _material(color)
 	parent.add_child(body)
 	var nose = MeshInstance.new()
 	var nose_mesh = CubeMesh.new()
-	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72)]
-	nose_mesh.size = nose_sizes[clamp(int(body_style),0,4)]
+	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72),Vector3(1.0,0.24,1.1),Vector3(1.7,0.2,0.62),Vector3(1.25,0.38,0.82)]
+	nose_mesh.size = nose_sizes[clamp(int(body_style),0,7)]
 	nose.mesh = nose_mesh
 	nose.translation = Vector3(0,0.38,-1.05)
 	nose.material_override = _material(color.lightened(0.25))
@@ -1377,6 +1377,17 @@ func _make_kart_model(parent,color,body_style = 0):
 	elif int(body_style) == 4:
 		for x in [-1.05,1.05]:
 			_add_kart_box(parent,Vector3(x,0.18,0.05),Vector3(0.22,0.35,1.9),_material(color.lightened(0.12)))
+	elif int(body_style) == 5:
+		_add_kart_box(parent,Vector3(0,0.92,0.98),Vector3(1.9,0.18,0.42),_material(color.lightened(0.35)))
+		_add_kart_box(parent,Vector3(0,0.45,-1.22),Vector3(0.72,0.22,0.72),_material(color.darkened(0.25)))
+	elif int(body_style) == 6:
+		for x in [-1.12,1.12]:
+			_add_kart_box(parent,Vector3(x,0.48,-0.15),Vector3(0.34,0.42,1.45),_material(color.lightened(0.22)))
+		_add_kart_box(parent,Vector3(0,0.82,1.05),Vector3(2.25,0.14,0.32),_material(color.darkened(0.18)))
+	elif int(body_style) == 7:
+		_add_kart_box(parent,Vector3(0,1.02,0.82),Vector3(0.22,0.75,0.22),_material(color.lightened(0.3)))
+		_add_kart_box(parent,Vector3(0,1.36,0.82),Vector3(1.65,0.16,0.36),_material(color.lightened(0.12)))
+		_add_kart_box(parent,Vector3(0,0.38,-1.18),Vector3(1.35,0.18,0.5),_material(color.darkened(0.25)))
 
 func _add_kart_box(parent,pos,size,mat):
 	var piece = MeshInstance.new()
