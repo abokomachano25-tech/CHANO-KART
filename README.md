@@ -11,6 +11,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
 - Bandes turbo, rampes visuelles et cristaux bonus placés sur les tracés.
+- Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
 - Manette iPhone Safari servie localement par la TV, avec accélération, frein, direction et saut.
 
@@ -43,7 +44,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 ## Améliorations encore nécessaires
 
 - Physique de saut et rampes avec collisions réellement testées.
-- Raccourcis et passages secrets avec validation des tours.
+- Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
 - IA avec dépassements, classement et difficulté progressive.
 - Effets sonores et musique originaux.
 - Tests de stabilité et optimisation sur la TV réelle.
