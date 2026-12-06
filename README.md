@@ -5,7 +5,7 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 ## Contenu actuel du prototype
 
 - **16 pilotes originaux** avec couleurs et profils distincts.
-- **Grand Prix hors ligne de quatre courses** : enchaînement de quatre circuits, points cumulés entre les courses et bonus de 100 pièces à la fin de la coupe. En mode deux joueurs, les points sont attribués selon le vainqueur de chaque course.
+- **Grand Prix hors ligne de six courses** : enchaînement de six circuits, points cumulés entre les courses et bonus de 100 pièces à la fin de la coupe. En mode deux joueurs, les points sont attribués selon le vainqueur de chaque course.
 - **Difficulté des adversaires IA** : facile, normale ou expert, avec vitesse adaptée.
 - **Classement de course** : progression comparée des deux joueurs et des trois IA, positions affichées à l’arrivée et points cumulés pour chaque pilote pendant le Grand Prix.
 - **Départ de course avec compte à rebours** avant l’activation des commandes.
