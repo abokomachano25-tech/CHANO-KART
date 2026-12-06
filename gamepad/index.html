@@ -17,6 +17,9 @@ button{border:2px solid #399be8;background:linear-gradient(145deg,#17396b,#101a3
 button:active,button.down{background:#0878b8;transform:scale(.96);border-color:#8be4ff}
 .gas{min-width:116px;min-height:132px;border-color:#28c78b;background:linear-gradient(145deg,#126b54,#10342f)}
 .brake{min-width:92px;min-height:78px;border-color:#e9a34b}
+.utility{min-width:86px;min-height:66px;font-size:16px;border-color:#a77bff}
+.item{border-color:#ffc83d;background:linear-gradient(145deg,#73501a,#35240d)}
+.drift{border-color:#a77bff;background:linear-gradient(145deg,#44216f,#21143c)}
 small{color:#8198bd;text-align:center;line-height:1.5}
 </style>
 </head>
@@ -38,11 +41,15 @@ small{color:#8198bd;text-align:center;line-height:1.5}
   <button class="brake" data-key="brake">FREIN</button>
   <button class="gas" data-key="gas">ACCÉLÉRER</button>
   <button data-key="jump">SAUTER</button>
+  <div class="steer">
+   <button class="utility drift" data-key="drift">DÉRAPAGE</button>
+   <button class="utility item" data-key="item">OBJET</button>
+  </div>
  </section>
 </main>
 <small>Garde les boutons appuyés pour piloter.<br>Cette manette fonctionne sur le réseau local de la TV.</small>
 <script>
-const state={left:false,right:false,gas:false,brake:false,jump:false};
+const state={left:false,right:false,gas:false,brake:false,jump:false,drift:false,item:false};
 const statusEl=document.getElementById('status');
 const params=new URLSearchParams(location.search);
 const player=params.get('player')==='2'?'2':'1';
