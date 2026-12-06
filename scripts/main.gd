@@ -108,6 +108,7 @@ var player1_finish_time = 0.0
 var player2_finish_time = 0.0
 var race_format = 0
 var cup_active = false
+var cup_continuing = false
 var cup_race_index = 0
 var cup_points_p1 = 0
 var cup_points_p2 = 0
@@ -706,9 +707,11 @@ func _start_race():
 	race_started = true
 	if race_format == 1:
 		cup_active = true
-		if cup_race_index == 0:
+		if not cup_continuing:
+			cup_race_index = 0
 			cup_points_p1 = 0
 			cup_points_p2 = 0
+		cup_continuing = false
 	else:
 		cup_active = false
 		cup_race_index = 0
@@ -1683,6 +1686,7 @@ func _start_next_cup_race():
 	if not cup_active or cup_race_index >= CUP_RACES-1:
 		return
 	cup_race_index += 1
+	cup_continuing = true
 	selected_track = (selected_track + 1) % TRACKS.size()
 	_return_to_menu()
 	_start_race()
@@ -1709,6 +1713,11 @@ func _return_to_menu():
 		if child is MeshInstance or child is WorldEnvironment or child is DirectionalLight:
 			child.queue_free()
 	race_started = false
+	if not cup_continuing:
+		cup_race_index = 0
+		cup_points_p1 = 0
+		cup_points_p2 = 0
+	cup_active = race_format == 1
 	_build_world()
 	_show_menu()
 
