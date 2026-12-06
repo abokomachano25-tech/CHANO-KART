@@ -21,8 +21,13 @@ small{color:#8198bd;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
-<header><h1>CHANO KART</h1><p>MANETTE DE COURSE</p><div class="status" id="status">Connexion locale prête</div></header>
-<main class="pad">
+<header><h1>CHANO KART</h1><p id="subtitle">CHOISIS TON JOUEUR</p>
+<div id="chooser" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px auto">
+<a href="/?player=1" style="padding:18px 24px;border:2px solid #399be8;border-radius:16px;background:#17396b;color:white;text-decoration:none;font-weight:bold">JOUEUR 1</a>
+<a href="/?player=2" style="padding:18px 24px;border:2px solid #e9a34b;border-radius:16px;background:#70451b;color:white;text-decoration:none;font-weight:bold">JOUEUR 2</a>
+</div>
+<div class="status" id="status">Choisis un emplacement de joueur</div></header>
+<main class="pad" id="pad" style="display:none">
  <section class="cluster">
   <div class="steer">
    <button data-key="left">◀</button>
@@ -39,9 +44,18 @@ small{color:#8198bd;text-align:center;line-height:1.5}
 <script>
 const state={left:false,right:false,gas:false,brake:false,jump:false};
 const statusEl=document.getElementById('status');
+const params=new URLSearchParams(location.search);
+const player=params.get('player')==='2'?'2':'1';
+const chosen=params.has('player');
+if(chosen){
+ document.getElementById('chooser').style.display='none';
+ document.getElementById('pad').style.display='flex';
+ document.getElementById('subtitle').textContent='MANETTE - JOUEUR '+player;
+ statusEl.textContent='Connexion au jeu en cours...';
+}
 let sending=false,dirty=false;
-function transmit(){dirty=true;if(sending)return;sending=true;(async()=>{while(dirty){dirty=false;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),900);let r;try{r=await fetch('/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timeout);}statusEl.textContent=r.ok?'MANETTE CONNECTÉE':'Connexion interrompue';}catch(e){statusEl.textContent='TV introuvable - vérifie le Wi-Fi';} }sending=false;})();}
-document.querySelectorAll('button[data-key]').forEach(b=>{
+function transmit(){dirty=true;if(sending)return;sending=true;(async()=>{while(dirty){dirty=false;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),900);let r;try{r=await fetch('/input?player='+player,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timeout);}statusEl.textContent=r.ok?'MANETTE CONNECTÉE':'Connexion interrompue';}catch(e){statusEl.textContent='TV introuvable - vérifie le Wi-Fi';} }sending=false;})();}
+if(chosen) document.querySelectorAll('button[data-key]').forEach(b=>{
  const key=b.dataset.key;
  const set=(v,e)=>{if(e)e.preventDefault();state[key]=v;b.classList.toggle('down',v);transmit();};
  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(true,e);});
@@ -50,9 +64,9 @@ document.querySelectorAll('button[data-key]').forEach(b=>{
  b.addEventListener('lostpointercapture',()=>set(false));
 });
 function releaseAll(){Object.keys(state).forEach(k=>state[k]=false);document.querySelectorAll('button[data-key]').forEach(b=>b.classList.remove('down'));transmit();}
-const heartbeat=setInterval(()=>transmit(),180);
-window.addEventListener('blur',releaseAll);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
-window.addEventListener('pagehide',()=>{clearInterval(heartbeat);releaseAll();});
+const heartbeat=setInterval(()=>{if(chosen)transmit();},180);
+window.addEventListener('blur',()=>{if(chosen)releaseAll();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&chosen)releaseAll();});
+window.addEventListener('pagehide',()=>{clearInterval(heartbeat);if(chosen)releaseAll();});
 </script>
 </body></html>
