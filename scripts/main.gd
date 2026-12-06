@@ -471,17 +471,21 @@ func _show_menu():
 	panel.add_child(difficulty_select)
 
 	var info = Label.new()
-	info.text = "30 PILOTES  •  30 CIRCUITS  •  7 IA EN SOLO / 6 A DEUX  |  HORS LIGNE"
-	info.rect_position = Vector2(55,435)
-	info.rect_size = Vector2(756,25)
+	var achievement_count = 0
+	for achievement_key in unlocked_achievements.keys():
+		if bool(unlocked_achievements[achievement_key]):
+			achievement_count += 1
+	info.text = "30 PILOTES  •  30 CIRCUITS  •  7 IA EN SOLO / 6 A DEUX  |  HORS LIGNE\n%d PIECES  •  %d COURSES  •  %d VICTOIRES  •  %d SUCCES" % [wallet_coins,career_races,career_wins,achievement_count]
+	info.rect_position = Vector2(55,420)
+	info.rect_size = Vector2(756,42)
 	info.align = Label.ALIGN_CENTER
 	info.add_color_override("font_color",Color(0.75,0.83,1.0))
 	panel.add_child(info)
 
 	var start = Button.new()
 	start.text = "COMMENCER LE GRAND PRIX" if race_format == 1 else "COMMENCER LA COURSE"
-	start.rect_position = Vector2(205,455)
-	start.rect_size = Vector2(456,65)
+	start.rect_position = Vector2(205,465)
+	start.rect_size = Vector2(456,60)
 	start.add_color_override("font_color",Color(1,1,1))
 	start.connect("pressed",self,"_start_race")
 	panel.add_child(start)
