@@ -59,7 +59,10 @@ var lap_gate_armed = false
 var http_server = null
 var http_peer = null
 var http_buffer = ""
-var web_controls = {"gas":false,"brake":false,"left":false,"right":false}
+var web_controls = {"gas":false,"brake":false,"left":false,"right":false,"jump":false}
+var web_jump_previous = false
+var gamepad_last_input_ms = 0
+var kart_vertical_speed = 0.0
 var gamepad_url = "Manette iPhone : démarrage..."
 var boost_timer = 0.0
 var bonus_items = []
@@ -76,7 +79,8 @@ func _setup_input():
 		"accelerate":[KEY_W,KEY_UP],
 		"brake":[KEY_S,KEY_DOWN],
 		"steer_left":[KEY_A,KEY_LEFT],
-		"steer_right":[KEY_D,KEY_RIGHT]
+		"steer_right":[KEY_D,KEY_RIGHT],
+		"jump":[KEY_SPACE]
 	}
 	for action in actions.keys():
 		if not InputMap.has_action(action):
@@ -126,6 +130,15 @@ func _poll_gamepad_server():
 		http_buffer = ""
 	if http_peer == null:
 		return
+	if http_peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		_close_gamepad_peer()
+		return
+	if OS.get_ticks_msec() - gamepad_last_input_ms > 650:
+		web_controls.gas = false
+		web_controls.brake = false
+		web_controls.left = false
+		web_controls.right = false
+		web_controls.jump = false
 	var available = http_peer.get_available_bytes()
 	if available > 0:
 		var packet = http_peer.get_partial_data(available)
@@ -167,6 +180,8 @@ func _poll_gamepad_server():
 			web_controls.brake = bool(values.get("brake",false))
 			web_controls.left = bool(values.get("left",false))
 			web_controls.right = bool(values.get("right",false))
+			web_controls.jump = bool(values.get("jump",false))
+			gamepad_last_input_ms = OS.get_ticks_msec()
 		_send_gamepad_response(204,"text/plain","")
 	else:
 		_send_gamepad_response(404,"text/plain; charset=utf-8","Not found")
@@ -541,7 +556,7 @@ func _build_race_hud():
 	hud.add_color_override("font_color",Color(0.35,0.86,1.0))
 	race_layer.add_child(hud)
 	var hint = Label.new()
-	hint.text = "W / HAUT : ACCELERER     S / BAS : FREINER     A-D / FLECHES : TOURNER"
+	hint.text = "W/HAUT : ACCELERER   S/BAS : FREINER   A-D : TOURNER   ESPACE : SAUTER"
 	hint.rect_position = Vector2(25,700)
 	hint.rect_size = Vector2(1250,35)
 	hint.add_color_override("font_color",Color(0.9,0.9,1.0))
@@ -599,7 +614,18 @@ func _physics_process(delta):
 		kart.rotate_y(-steering*TURN_RATE*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
 	var effective_speed = speed * (1.65 if boost_timer > 0.0 else 1.0)
-	kart.move_and_slide(forward*effective_speed,Vector3.UP)
+	var horizontal_motion = Vector3(forward.x*effective_speed,0,forward.z*effective_speed)
+	kart.move_and_slide(horizontal_motion,Vector3.UP)
+	var jump_pressed = Input.is_action_pressed("jump") or web_controls.jump
+	if jump_pressed and not web_jump_previous and kart.translation.y <= 0.66:
+		kart_vertical_speed = 8.2
+	web_jump_previous = jump_pressed
+	if kart.translation.y > 0.65 or kart_vertical_speed > 0.0:
+		kart_vertical_speed -= 18.0 * delta
+		kart.translation.y += kart_vertical_speed * delta
+		if kart.translation.y <= 0.65:
+			kart.translation.y = 0.65
+			kart_vertical_speed = 0.0
 	_check_bonus_pickups()
 	_update_laps()
 
