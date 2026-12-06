@@ -41,12 +41,22 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 
 Le serveur local utilise le port TCP 8765 et ne nécessite aucun service cloud. La page de manette envoie aussi un signal périodique pour éviter qu'une commande reste bloquée après une coupure. La communication dépend toutefois du fait que le point d'accès de la TV autorise les appareils connectés à communiquer entre eux. Si le hotspot isole ses clients, cette fonction ne pourra pas fonctionner sur ce modèle de TV.
 
-## Matériel visé
+## Compatibilité Android TV
 
-- Android TV 14 / API 34
-- GPU Mali-450 MP, rendu GLES2
-- Résolution de référence 1366 × 768
-- Modèles simples, ombres désactivées et matériaux légers pour limiter la charge.
+Le projet vise plusieurs générations de téléviseurs Android TV, et pas un seul modèle :
+
+- Architecture ARM 32 bits (armeabi-v7a) et ARM 64 bits (arm64-v8a) incluses dans l'export.
+- Rendu OpenGL ES 2.0 / GLES2 pour les GPU anciens compatibles.
+- Résolution de référence virtuelle 1366 × 768 ; le mode d'étirement conserve le rapport largeur/hauteur afin d'éviter de couper l'interface sur les écrans 720p, 1080p et 4K.
+- Contrôles au clavier et à la télécommande Android TV (flèches, Entrée, Espace), en plus des manettes iPhone sur le réseau local.
+- Limite initiale de 30 images/s pour réduire la charge et améliorer la stabilité sur les appareils modestes.
+- Modèles simples, ombres désactivées et matériaux légers pour limiter la charge GPU et mémoire.
+
+**Limite de compatibilité :** aucun APK ne peut garantir le fonctionnement sur absolument toutes les télévisions. Le téléviseur doit disposer d'Android TV/Android compatible, d'un processeur ARM pris en charge et d'un pilote graphique acceptant OpenGL ES 2.0. Les appareils très anciens ou fortement modifiés devront être testés séparément. La compatibilité réelle doit être validée sur plusieurs marques et résolutions.
+
+### Profils matériels et objectif de taille
+
+La priorité est d'ajouter des ressources de jeu réelles (textures, modèles, effets sonores et musiques originaux) pour enrichir le contenu. L'objectif de taille APK est **au moins 85 Mo**, sans fichiers de remplissage artificiels. La taille seule ne prouve ni la qualité ni la compatibilité : chaque ajout doit rester optimisé pour les téléviseurs avec peu de RAM.
 
 ## Compilation APK
 
