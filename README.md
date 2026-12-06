@@ -10,12 +10,17 @@ Jeu de karting arcade 3D original pour Android TV, construit avec **Godot 3.6 / 
 - Karts et pilotes 3D stylisés à partir de primitives légères.
 - Course en trois tours, chronomètre, vitesse et écran de résultats.
 - Accélération, freinage, direction et saut.
-- Bandes turbo activables, rampes qui déclenchent un saut et cristaux bonus placés sur les tracés.
+- Bandes turbo, rampes de saut, pièces à ramasser et capsules donnant un objet aléatoire.
+- Trois objets originaux : turbo instantané, bouclier anti-collision et onde qui ralentit temporairement les adversaires IA.
+- Dérapage contrôlé : maintenir DÉRAPAGE en tournant puis relâcher pour déclencher un mini-turbo.
+- Garage CHANO : moteur, accélération et tenue de route améliorables sur trois niveaux, avec sauvegarde locale.
+- Peintures personnalisées pour le kart, sauvegardées sur la TV.
+- Collision arcade avec les adversaires IA ; le bouclier protège le joueur des chocs.
 - Voies raccourcies signalées sur quatre circuits.
 - Commandes clavier/télécommande : flèches ou WASD, espace pour sauter.
 - Mode solo avec un Gamepad iPhone, ou mode deux joueurs en écran partagé avec deux iPhone.
 - Chaque téléphone choisit son emplacement (Joueur 1 ou Joueur 2) depuis la page Gamepad.
-- Commandes indépendantes : accélération, frein, direction et saut pour chaque joueur.
+- Commandes indépendantes : accélération, frein, direction, saut, dérapage et utilisation d'objet pour chaque joueur.
 
 ## Manette iPhone en mode local
 
@@ -48,6 +53,7 @@ Une compilation réussie confirme l'export du projet, pas encore son bon fonctio
 ## Améliorations encore nécessaires
 
 - Tests réels du mode écran partagé, des deux téléphones, du garage et de la charge GPU sur la TV.
+- Équilibrage des objets, du dérapage et des collisions à tester sur la TV.
 - Physique de saut et rampes avec collisions réellement testées.
 - Passages secrets plus complexes et vérification avancée des raccourcis pendant les tours.
 - IA avec dépassements, classement et difficulté progressive.
