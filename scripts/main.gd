@@ -178,6 +178,18 @@ var garage_kart_button = null
 var pending_kart_index = 0
 var owned_kart_styles = [0,1,2,3,4]
 var paint_select = null
+var equipped_outfits = []
+var owned_outfits = {}
+var outfit_layer = null
+var outfit_character_select = null
+var outfit_style_select = null
+var outfit_action_button = null
+var outfit_info_label = null
+var pending_outfit_character = 0
+var pending_outfit_style = 0
+const OUTFIT_NAMES = ["TENUE DE COURSE","COMBINAISON NEO","TENUE AVENTURE","ARMURE CHAMPION"]
+const OUTFIT_PRICES = [0,80,140,220]
+const OUTFIT_DESCRIPTIONS = ["Tenue originale du pilote","Combinaison sportive avec bandes neon","Veste d aventure avec protections","Combinaison premium de champion"]
 const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE","ORBE","PIEGE"]
 var held_item = 0
 var held_item2 = 0
@@ -475,16 +487,22 @@ func _show_menu():
 
 	var garage_button = Button.new()
 	garage_button.text = "GARAGE"
-	garage_button.rect_position = Vector2(205,535)
-	garage_button.rect_size = Vector2(215,54)
+	garage_button.rect_position = Vector2(75,535)
+	garage_button.rect_size = Vector2(205,54)
 	garage_button.connect("pressed",self,"_open_garage")
 	panel.add_child(garage_button)
 	var shop_button = Button.new()
 	shop_button.text = "BOUTIQUE OBJETS"
-	shop_button.rect_position = Vector2(445,535)
-	shop_button.rect_size = Vector2(215,54)
+	shop_button.rect_position = Vector2(330,535)
+	shop_button.rect_size = Vector2(205,54)
 	shop_button.connect("pressed",self,"_open_item_shop")
 	panel.add_child(shop_button)
+	var outfit_button = Button.new()
+	outfit_button.text = "TENUES PILOTES"
+	outfit_button.rect_position = Vector2(585,535)
+	outfit_button.rect_size = Vector2(205,54)
+	outfit_button.connect("pressed",self,"_open_outfit_shop")
+	panel.add_child(outfit_button)
 
 	var footer = Label.new()
 	footer.text = "TELECOMMANDE : fleches / WASD   |   " + gamepad_url
@@ -542,6 +560,12 @@ func _load_progress():
 		if not owned_kart_styles.has(kart_body_index):
 			kart_body_index = 0
 		item_inventory = save.get_value("shop","inventory",item_inventory)
+		equipped_outfits = save.get_value("outfits","equipped",equipped_outfits)
+		owned_outfits = save.get_value("outfits","owned",owned_outfits)
+	while equipped_outfits.size() < CHARACTERS.size():
+		equipped_outfits.append(0)
+	for i in range(CHARACTERS.size()):
+		owned_outfits[str(i) + "_0"] = true
 
 func _save_progress():
 	var save = ConfigFile.new()
@@ -557,6 +581,8 @@ func _save_progress():
 	save.set_value("garage","body",kart_body_index)
 	save.set_value("garage","owned_karts",owned_kart_styles)
 	save.set_value("shop","inventory",item_inventory)
+	save.set_value("outfits","equipped",equipped_outfits)
+	save.set_value("outfits","owned",owned_outfits)
 	save.save("user://chano_kart_save.cfg")
 
 func _upgrade_cost(level):
@@ -745,6 +771,146 @@ func _buy_or_select_kart():
 		garage_kart_button.text = "KART EQUIPE : " + KART_NAMES[kart_body_index]
 		garage_kart_button.disabled = false
 	_refresh_garage()
+
+
+func _open_outfit_shop():
+	if menu_layer:
+		menu_layer.queue_free()
+		menu_layer = null
+	outfit_layer = CanvasLayer.new()
+	add_child(outfit_layer)
+	var panel = Panel.new()
+	panel.rect_position = Vector2(210,55)
+	panel.rect_size = Vector2(900,610)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.045,0.10,0.98)
+	style.border_color = Color(0.72,0.25,1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(18)
+	panel.add_stylebox_override("panel",style)
+	outfit_layer.add_child(panel)
+	var title = Label.new()
+	title.text = "BOUTIQUE DES TENUES"
+	title.rect_position = Vector2(0,18)
+	title.rect_size = Vector2(900,52)
+	title.align = Label.ALIGN_CENTER
+	title.add_color_override("font_color",Color(0.78,0.42,1.0))
+	panel.add_child(title)
+	var balance = Label.new()
+	balance.name = "OutfitBalance"
+	balance.text = "PORTE-MONNAIE : %d PIECES" % wallet_coins
+	balance.rect_position = Vector2(80,78)
+	balance.rect_size = Vector2(740,34)
+	balance.align = Label.ALIGN_CENTER
+	balance.add_color_override("font_color",Color(1.0,0.78,0.18))
+	panel.add_child(balance)
+	var pilot_label = Label.new()
+	pilot_label.text = "CHOISIS TON PERSONNAGE"
+	pilot_label.rect_position = Vector2(100,140)
+	pilot_label.rect_size = Vector2(700,30)
+	pilot_label.add_color_override("font_color",Color(0.3,0.82,1.0))
+	panel.add_child(pilot_label)
+	outfit_character_select = OptionButton.new()
+	outfit_character_select.rect_position = Vector2(100,175)
+	outfit_character_select.rect_size = Vector2(700,46)
+	for character in CHARACTERS:
+		outfit_character_select.add_item(character.name)
+	outfit_character_select.select(clamp(pending_outfit_character,0,CHARACTERS.size()-1))
+	outfit_character_select.connect("item_selected",self,"_on_outfit_character_selected")
+	panel.add_child(outfit_character_select)
+	var style_label = Label.new()
+	style_label.text = "CHOISIS UNE TENUE"
+	style_label.rect_position = Vector2(100,245)
+	style_label.rect_size = Vector2(700,30)
+	style_label.add_color_override("font_color",Color(0.3,0.82,1.0))
+	panel.add_child(style_label)
+	outfit_style_select = OptionButton.new()
+	outfit_style_select.rect_position = Vector2(100,280)
+	outfit_style_select.rect_size = Vector2(700,46)
+	outfit_style_select.connect("item_selected",self,"_on_outfit_style_selected")
+	panel.add_child(outfit_style_select)
+	outfit_info_label = Label.new()
+	outfit_info_label.rect_position = Vector2(90,350)
+	outfit_info_label.rect_size = Vector2(720,90)
+	outfit_info_label.align = Label.ALIGN_CENTER
+	outfit_info_label.valign = Label.VALIGN_CENTER
+	outfit_info_label.autowrap = true
+	outfit_info_label.add_color_override("font_color",Color(0.82,0.88,1.0))
+	panel.add_child(outfit_info_label)
+	outfit_action_button = Button.new()
+	outfit_action_button.rect_position = Vector2(245,455)
+	outfit_action_button.rect_size = Vector2(410,54)
+	outfit_action_button.connect("pressed",self,"_buy_or_equip_outfit")
+	panel.add_child(outfit_action_button)
+	var note = Label.new()
+	note.text = "3 tenues alternatives par personnage • 90 tenues à collectionner • Achat avec les pièces gagnées en course"
+	note.rect_position = Vector2(35,520)
+	note.rect_size = Vector2(830,32)
+	note.align = Label.ALIGN_CENTER
+	note.add_color_override("font_color",Color(0.7,0.78,0.92))
+	panel.add_child(note)
+	var back = Button.new()
+	back.text = "RETOUR AU MENU"
+	back.rect_position = Vector2(300,560)
+	back.rect_size = Vector2(300,40)
+	back.connect("pressed",self,"_close_outfit_shop")
+	panel.add_child(back)
+	_refresh_outfit_shop()
+
+func _on_outfit_character_selected(index):
+	pending_outfit_character = clamp(index,0,CHARACTERS.size()-1)
+	_refresh_outfit_shop()
+
+func _on_outfit_style_selected(index):
+	pending_outfit_style = clamp(index,0,OUTFIT_NAMES.size()-1)
+	_refresh_outfit_shop()
+
+func _refresh_outfit_shop():
+	if outfit_layer == null:
+		return
+	pending_outfit_character = clamp(pending_outfit_character,0,CHARACTERS.size()-1)
+	if outfit_character_select:
+		outfit_character_select.select(pending_outfit_character)
+	if outfit_style_select:
+		outfit_style_select.clear()
+		for i in range(OUTFIT_NAMES.size()):
+			var status = "  [EQUIPEE]" if int(equipped_outfits[pending_outfit_character]) == i else ("  [POSSEDEE]" if bool(owned_outfits.get(str(pending_outfit_character) + "_" + str(i),i == 0)) else "  [%d PIECES]" % OUTFIT_PRICES[i])
+			outfit_style_select.add_item(OUTFIT_NAMES[i] + status)
+		outfit_style_select.select(clamp(pending_outfit_style,0,OUTFIT_NAMES.size()-1))
+	var key = str(pending_outfit_character) + "_" + str(pending_outfit_style)
+	var is_owned = bool(owned_outfits.get(key,pending_outfit_style == 0))
+	var is_equipped = int(equipped_outfits[pending_outfit_character]) == pending_outfit_style
+	outfit_info_label.text = "%s\n%s\nPrix : %d pieces\nPersonnage : %s" % [OUTFIT_NAMES[pending_outfit_style],OUTFIT_DESCRIPTIONS[pending_outfit_style],OUTFIT_PRICES[pending_outfit_style],CHARACTERS[pending_outfit_character].name]
+	var balance = outfit_layer.get_node_or_null("Panel/OutfitBalance")
+	if balance:
+		balance.text = "PORTE-MONNAIE : %d PIECES" % wallet_coins
+	if is_equipped:
+		outfit_action_button.text = "TENUE DEJA EQUIPEE"
+		outfit_action_button.disabled = true
+	elif is_owned:
+		outfit_action_button.text = "EQUIPER CETTE TENUE"
+		outfit_action_button.disabled = false
+	else:
+		outfit_action_button.text = "ACHETER - %d PIECES" % OUTFIT_PRICES[pending_outfit_style]
+		outfit_action_button.disabled = wallet_coins < OUTFIT_PRICES[pending_outfit_style]
+
+func _buy_or_equip_outfit():
+	var key = str(pending_outfit_character) + "_" + str(pending_outfit_style)
+	if not bool(owned_outfits.get(key,pending_outfit_style == 0)):
+		var price = OUTFIT_PRICES[pending_outfit_style]
+		if wallet_coins < price:
+			return
+		wallet_coins -= price
+		owned_outfits[key] = true
+	equipped_outfits[pending_outfit_character] = pending_outfit_style
+	_save_progress()
+	_refresh_outfit_shop()
+
+func _close_outfit_shop():
+	if outfit_layer:
+		outfit_layer.queue_free()
+		outfit_layer = null
+	_show_menu()
 
 func _open_item_shop():
 	if menu_layer:
@@ -1400,6 +1566,9 @@ func _make_kart_model(parent,color,body_style = 0,pilot_index = 0):
 	driver_body.translation = Vector3(0,0.63,0.12)
 	driver_body.material_override = _material(color.darkened(0.22))
 	parent.add_child(driver_body)
+	var outfit_index = 0
+	if pilot_index >= 0 and pilot_index < equipped_outfits.size():
+		outfit_index = int(equipped_outfits[pilot_index])
 	var helmet = MeshInstance.new()
 	var helmet_mesh = SphereMesh.new()
 	helmet_mesh.radius = 0.34
@@ -1408,6 +1577,32 @@ func _make_kart_model(parent,color,body_style = 0,pilot_index = 0):
 	helmet.translation = Vector3(0,1.15,-0.05)
 	helmet.material_override = _material(color.lightened(0.18))
 	parent.add_child(helmet)
+	# Les tenues ajoutent une veste, des epaulieres et des details visibles sur le pilote.
+	if outfit_index > 0:
+		var outfit_color = color.lightened(0.30) if outfit_index == 1 else (color.darkened(0.38) if outfit_index == 2 else Color(0.96,0.70,0.16))
+		var jacket = MeshInstance.new()
+		var jacket_mesh = CubeMesh.new()
+		jacket_mesh.size = Vector3(0.48,0.43,0.31) if outfit_index == 1 else Vector3(0.55,0.48,0.34)
+		jacket.mesh = jacket_mesh
+		jacket.translation = Vector3(0,0.67,-0.12)
+		jacket.material_override = _material(outfit_color)
+		parent.add_child(jacket)
+		for side in [-1,1]:
+			var shoulder = MeshInstance.new()
+			var shoulder_mesh = SphereMesh.new()
+			shoulder_mesh.radius = 0.17 if outfit_index == 3 else 0.13
+			shoulder_mesh.height = 0.18
+			shoulder.mesh = shoulder_mesh
+			shoulder.translation = Vector3(float(side)*0.32,0.83,0.04)
+			shoulder.material_override = _material(outfit_color.lightened(0.18))
+			parent.add_child(shoulder)
+		var chest_band = MeshInstance.new()
+		var band_mesh = CubeMesh.new()
+		band_mesh.size = Vector3(0.50,0.09,0.36)
+		chest_band.mesh = band_mesh
+		chest_band.translation = Vector3(0,0.60,-0.30)
+		chest_band.material_override = _material(Color(0.035,0.055,0.10) if outfit_index == 2 else color.lightened(0.52))
+		parent.add_child(chest_band)
 	# Chaque pilote reçoit une crête de casque et des protections latérales distinctes.
 	var helmet_accent = _material(color.lightened(0.38))
 	var crest = MeshInstance.new()
