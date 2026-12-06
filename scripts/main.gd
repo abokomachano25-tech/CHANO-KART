@@ -113,6 +113,8 @@ var drift_boost_timer2 = 0.0
 var shield_timer = 0.0
 var shield_timer2 = 0.0
 var ai_slow_timer = 0.0
+var collision_cooldown1 = 0.0
+var collision_cooldown2 = 0.0
 var coin_items = []
 var collected_coins = 0
 
@@ -541,6 +543,8 @@ func _start_race():
 	boost_timer = 0.0
 	collected_items = 0
 	collected_coins = 0
+	collision_cooldown1 = 0.0
+	collision_cooldown2 = 0.0
 	held_item = 0
 	held_item2 = 0
 	drift_charge = 0.0
@@ -977,7 +981,7 @@ func _build_race_hud():
 		hud2.add_color_override("font_color",Color(1.0,0.65,0.22))
 		race_layer.add_child(hud2)
 	var hint = Label.new()
-	hint.text = "JOUEUR 1 : TELECOMMANDE / GAMEPAD 1" if game_mode == 1 else "JOUEUR 1 : GAMEPAD 1  |  JOUEUR 2 : GAMEPAD 2"
+	hint.text = "ACCELERER  |  SAUTER  |  DERAPAGE + VIRAGE = MINI-TURBO  |  OBJET POUR UTILISER" if game_mode == 1 else "2 JOUEURS : GAMEPAD 1 ET 2  |  DERAPAGE = MINI-TURBO  |  OBJET POUR UTILISER"
 	hint.rect_position = Vector2(25,735)
 	hint.rect_size = Vector2(1250,25)
 	hint.add_color_override("font_color",Color(0.9,0.9,1.0))
@@ -1031,6 +1035,9 @@ func _process(delta):
 		boost_timer = max(0.0,boost_timer-delta)
 	drift_boost_timer = max(0.0,drift_boost_timer-delta)
 	drift_boost_timer2 = max(0.0,drift_boost_timer2-delta)
+	boost_timer2 = max(0.0,boost_timer2-delta)
+	collision_cooldown1 = max(0.0,collision_cooldown1-delta)
+	collision_cooldown2 = max(0.0,collision_cooldown2-delta)
 	shield_timer = max(0.0,shield_timer-delta)
 	shield_timer2 = max(0.0,shield_timer2-delta)
 	ai_slow_timer = max(0.0,ai_slow_timer-delta)
@@ -1063,6 +1070,7 @@ func _physics_process(delta):
 	_check_coin_pickups()
 	_check_drift(delta)
 	_check_item_buttons()
+	_check_ai_collisions()
 	_check_turbo_strips()
 	_check_ramps()
 	_update_laps()
@@ -1184,6 +1192,25 @@ func _check_drift(delta):
 		else:
 			drift_charge2 = 0.0
 
+func _check_ai_collisions():
+	for bot in ai_karts:
+		if not is_instance_valid(bot):
+			continue
+		if kart.global_transform.origin.distance_to(bot.global_transform.origin) < 2.7 and collision_cooldown1 <= 0.0:
+			if shield_timer > 0.0:
+				var push1 = (bot.global_transform.origin-kart.global_transform.origin).normalized()
+				bot.translation += push1 * 4.0
+			else:
+				speed = max(0.0,speed-4.0)
+			collision_cooldown1 = 1.0
+		if game_mode == 2 and kart2 and kart2.global_transform.origin.distance_to(bot.global_transform.origin) < 2.7 and collision_cooldown2 <= 0.0:
+			if shield_timer2 > 0.0:
+				var push2 = (bot.global_transform.origin-kart2.global_transform.origin).normalized()
+				bot.translation += push2 * 4.0
+			else:
+				speed2 = max(0.0,speed2-4.0)
+			collision_cooldown2 = 1.0
+
 func _check_item_buttons():
 	var use1 = Input.is_action_just_pressed("use_item") or (web_controls.item and not web_item_previous)
 	var use2 = web_controls2.item and not web_item2_previous
@@ -1248,7 +1275,7 @@ func _finish_race(winner = 1):
 	speed2 = 0.0
 	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
 	var result = Label.new()
-	var reward_text = "Pieces gagnees : %d\nPieces de piste : %d\nSolde : %d" % [60 + collected_items * 20 + collected_coins * 10,collected_coins,wallet_coins]
+	var reward_text = "Pieces gagnees : %d\nPieces ramassees : %d\nSolde : %d" % [60 + collected_items * 20 + collected_coins * 10,collected_coins,wallet_coins]
 	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\n%s\nTemps : %02d:%02d" % [
 		winner_name,collected_items,reward_text,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
