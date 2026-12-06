@@ -99,6 +99,10 @@ var hazard_cooldown2 = 0.0
 var bonus_items = []
 var collected_items = 0
 var wallet_coins = 0
+var track_records = {}
+var career_races = 0
+var career_wins = 0
+var career_podiums = 0
 var engine_level = 0
 var turbo_level = 0
 var handling_level = 0
@@ -466,6 +470,10 @@ func _load_progress():
 	var save = ConfigFile.new()
 	if save.load("user://chano_kart_save.cfg") == OK:
 		wallet_coins = int(save.get_value("career","coins",0))
+		career_races = int(save.get_value("career","races",0))
+		career_wins = int(save.get_value("career","wins",0))
+		career_podiums = int(save.get_value("career","podiums",0))
+		track_records = save.get_value("records","tracks",{})
 		engine_level = int(save.get_value("upgrades","engine",0))
 		turbo_level = int(save.get_value("upgrades","turbo",0))
 		handling_level = int(save.get_value("upgrades","handling",0))
@@ -475,6 +483,10 @@ func _load_progress():
 func _save_progress():
 	var save = ConfigFile.new()
 	save.set_value("career","coins",wallet_coins)
+	save.set_value("career","races",career_races)
+	save.set_value("career","wins",career_wins)
+	save.set_value("career","podiums",career_podiums)
+	save.set_value("records","tracks",track_records)
 	save.set_value("upgrades","engine",engine_level)
 	save.set_value("upgrades","turbo",turbo_level)
 	save.set_value("upgrades","handling",handling_level)
@@ -1796,10 +1808,31 @@ func _finish_race(winner = 1):
 			player1_rank = i + 1
 		elif standings[i].id == "p2":
 			player2_rank = i + 1
+	# Progression de carrière et records personnels conservés sur l'appareil.
+	career_races += 1
+	if player1_rank == 1 or (game_mode == 2 and player2_rank == 1):
+		career_wins += 1
+	if player1_rank <= 3 or (game_mode == 2 and player2_rank <= 3):
+		career_podiums += 1
+	var candidate_record = player1_finish_time
+	if game_mode == 2 and player2_finish_time > 0.0:
+		candidate_record = min(candidate_record,player2_finish_time) if candidate_record > 0.0 else player2_finish_time
+	var record_key = str(selected_track)
+	var previous_record = float(track_records.get(record_key,0.0))
+	var new_track_record = candidate_record > 0.0 and (previous_record <= 0.0 or candidate_record < previous_record)
+	if new_track_record:
+		track_records[record_key] = candidate_record
+	var record_value = float(track_records.get(record_key,0.0))
+	var record_text = "RECORD PERSONNEL : --:--" if record_value <= 0.0 else "MEILLEUR TEMPS : %02d:%05.2f" % [int(record_value/60.0),fposmod(record_value,60.0)]
+	if new_track_record:
+		record_text = "NOUVEAU RECORD !  " + record_text
+	var career_text = "CARRIERE : %d COURSES  |  %d VICTOIRES  |  %d PODIUMS" % [career_races,career_wins,career_podiums]
 	var reward = 60 + collected_items * 20 + collected_coins * 10
 	if not race_reward_awarded:
 		wallet_coins += reward
 		race_reward_awarded = true
+		_save_progress()
+	else:
 		_save_progress()
 	if cup_active:
 		var point_values = [10,8,6,4,2]
@@ -1835,11 +1868,11 @@ func _finish_race(winner = 1):
 		if i > 0:
 			standings_text += "  •  "
 		standings_text += "%d. %s" % [i+1,standings[i].name]
-	result.text = "COURSE TERMINEE !\nEN TETE : %s\n%s\n%s%s\nRecompense : %d pieces\nSolde : %d\nTemps : %02d:%02d" % [
-		leader_name,rank_text,standings_text,cup_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
+	result.text = "COURSE TERMINEE !\nEN TETE : %s\n%s\n%s%s\n%s\n%s\nRecompense : %d pieces  |  Solde : %d\nTemps de course : %02d:%02d" % [
+		leader_name,rank_text,standings_text,cup_text,record_text,career_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
-	result.rect_position = Vector2(260,145)
-	result.rect_size = Vector2(840,350)
+	result.rect_position = Vector2(220,105)
+	result.rect_size = Vector2(926,405)
 	result.align = Label.ALIGN_CENTER
 	result.add_color_override("font_color",Color(0.25,0.9,1.0))
 	race_layer.add_child(result)
@@ -1850,7 +1883,7 @@ func _finish_race(winner = 1):
 	else:
 		back.text = "RETOUR AU MENU"
 		back.connect("pressed",self,"_return_to_menu")
-	back.rect_position = Vector2(515,520)
+	back.rect_position = Vector2(515,555)
 	back.rect_size = Vector2(330,65)
 	race_layer.add_child(back)
 	back.grab_focus()
