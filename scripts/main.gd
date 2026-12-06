@@ -1295,7 +1295,13 @@ func _build_ai():
 		bot.set_meta("phase",1.0+float(i)*0.55)
 		bot.set_meta("total_progress",1.0+float(i)*0.55)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
-		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale)
+		# Chaque rival possède un tempérament de conduite distinct.
+		var personality_speed = [1.02,0.98,1.04][i]
+		var personality_lane = [0.75,1.45,1.05][i]
+		var personality_frequency = [1.25,1.8,2.25][i]
+		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale*personality_speed)
+		bot.set_meta("personality_lane",personality_lane)
+		bot.set_meta("personality_frequency",personality_frequency)
 		bot.set_meta("boost_remaining",0.0)
 		bot.set_meta("boost_cooldown",8.0 + float(i)*3.0)
 		bot.set_meta("route_points",route)
@@ -1491,7 +1497,8 @@ func _process(delta):
 		bot.set_meta("boost_remaining",boost_remaining)
 		bot.set_meta("boost_cooldown",boost_cooldown)
 		var tactical_boost = 1.28 if boost_remaining > 0.0 else 1.0
-		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * (1.0 + 0.07*sin(race_time*0.55+float(i)*2.0))
+		var driving_rhythm = 1.0 + 0.045*sin(race_time*(0.42+float(i)*0.09)+float(i)*2.0)
+		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * driving_rhythm
 		var total_progress = current_progress + delta * float(bot.get_meta("speed")) * skill_variation * catchup * tactical_boost
 		bot.set_meta("total_progress",total_progress)
 		var phase = fposmod(total_progress,float(route.size()))
@@ -1504,7 +1511,9 @@ func _process(delta):
 		var direction = b - a
 		var side = Vector3(direction.z,0,-direction.x).normalized()
 		# Les adversaires choisissent une ligne différente pour se dépasser.
-		var lane_offset = sin(phase*1.8+float(i)*2.1) * 1.15
+		var lane_width = float(bot.get_meta("personality_lane",1.0))
+		var lane_frequency = float(bot.get_meta("personality_frequency",1.8))
+		var lane_offset = sin(phase*lane_frequency+float(i)*2.1) * lane_width
 		for other_index in range(ai_karts.size()):
 			if other_index == i:
 				continue
