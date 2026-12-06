@@ -106,6 +106,17 @@ var player1_finished = false
 var player2_finished = false
 var player1_finish_time = 0.0
 var player2_finish_time = 0.0
+var race_format = 0
+var cup_active = false
+var cup_race_index = 0
+var cup_points_p1 = 0
+var cup_points_p2 = 0
+var ai_difficulty = 1
+var race_countdown = 0.0
+var countdown_label = null
+const CUP_RACES = 4
+const CUP_POINTS_WIN = 10
+const CUP_POINTS_SECOND = 6
 const UPGRADE_MAX_LEVEL = 3
 const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
 var kart_paint_index = -1
@@ -354,18 +365,39 @@ func _show_menu():
 	mode_select.connect("item_selected",self,"_on_mode_selected")
 	panel.add_child(mode_select)
 
+	_menu_label("FORMAT DE COURSE",Vector2(475,260),panel)
+	var format_select = OptionButton.new()
+	format_select.rect_position = Vector2(475,298)
+	format_select.rect_size = Vector2(300,48)
+	format_select.add_item("COURSE UNIQUE")
+	format_select.add_item("GRAND PRIX - 4 COURSES")
+	format_select.select(race_format)
+	format_select.connect("item_selected",self,"_on_format_selected")
+	panel.add_child(format_select)
+
 	var info = Label.new()
 	info.text = "16 PILOTES  •  12 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
 	info.rect_position = Vector2(60,355)
-	info.rect_size = Vector2(746,80)
+	info.rect_size = Vector2(350,70)
 	info.align = Label.ALIGN_CENTER
 	info.add_color_override("font_color",Color(0.75,0.83,1.0))
 	panel.add_child(info)
 
+	_menu_label("DIFFICULTE IA",Vector2(475,355),panel)
+	var difficulty_select = OptionButton.new()
+	difficulty_select.rect_position = Vector2(475,390)
+	difficulty_select.rect_size = Vector2(300,42)
+	difficulty_select.add_item("FACILE")
+	difficulty_select.add_item("NORMALE")
+	difficulty_select.add_item("EXPERT")
+	difficulty_select.select(ai_difficulty)
+	difficulty_select.connect("item_selected",self,"_on_difficulty_selected")
+	panel.add_child(difficulty_select)
+
 	var start = Button.new()
-	start.text = "COMMENCER LA COURSE"
-	start.rect_position = Vector2(205,450)
-	start.rect_size = Vector2(456,76)
+	start.text = "COMMENCER LE GRAND PRIX" if race_format == 1 else "COMMENCER LA COURSE"
+	start.rect_position = Vector2(205,455)
+	start.rect_size = Vector2(456,65)
 	start.add_color_override("font_color",Color(1,1,1))
 	start.connect("pressed",self,"_start_race")
 	panel.add_child(start)
@@ -409,6 +441,13 @@ func _on_track_selected(index):
 
 func _on_mode_selected(index):
 	game_mode = index + 1
+
+func _on_format_selected(index):
+	race_format = index
+	cup_active = race_format == 1
+
+func _on_difficulty_selected(index):
+	ai_difficulty = clamp(index,0,2)
 
 func _load_progress():
 	var save = ConfigFile.new()
@@ -665,6 +704,17 @@ func _start_race():
 		menu_layer.queue_free()
 		menu_layer = null
 	race_started = true
+	if race_format == 1:
+		cup_active = true
+		if cup_race_index == 0:
+			cup_points_p1 = 0
+			cup_points_p2 = 0
+	else:
+		cup_active = false
+		cup_race_index = 0
+		cup_points_p1 = 0
+		cup_points_p2 = 0
+	race_countdown = 3.5
 	race_reward_awarded = false
 	player1_finished = false
 	player2_finished = false
@@ -696,6 +746,13 @@ func _start_race():
 		_build_player2()
 	_build_ai()
 	_build_race_hud()
+	countdown_label = Label.new()
+	countdown_label.rect_position = Vector2(430,250)
+	countdown_label.rect_size = Vector2(500,150)
+	countdown_label.align = Label.ALIGN_CENTER
+	countdown_label.add_color_override("font_color",Color(1.0,0.82,0.18))
+	countdown_label.text = "3"
+	race_layer.add_child(countdown_label)
 
 func _build_track():
 	var track = TRACKS[selected_track]
@@ -1017,7 +1074,8 @@ func _build_ai():
 		add_child(bot)
 		_make_kart_model(bot,colors[i])
 		bot.set_meta("phase",1.0+float(i)*0.55)
-		bot.set_meta("speed",0.42 + float(i)*0.045)
+		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
+		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
@@ -1151,6 +1209,18 @@ func _process(delta):
 	_poll_gamepad_server()
 	if not race_started:
 		return
+	if race_countdown > 0.0:
+		race_countdown = max(0.0,race_countdown-delta)
+		if countdown_label:
+			if race_countdown > 0.55:
+				countdown_label.text = str(int(ceil(race_countdown-0.5)))
+			else:
+				countdown_label.text = "GO !"
+				countdown_label.add_color_override("font_color",Color(0.25,1.0,0.45))
+		if race_countdown <= 0.0 and countdown_label:
+			countdown_label.queue_free()
+			countdown_label = null
+		return
 	race_time += delta
 	_update_projectiles(delta)
 	_update_item_traps(delta)
@@ -1200,7 +1270,7 @@ func _process(delta):
 		camera2.look_at(kart2.global_transform.origin + Vector3(0,0.6,0),Vector3.UP)
 
 func _physics_process(delta):
-	if not race_started or not kart:
+	if not race_started or not kart or race_countdown > 0.0:
 		return
 	_drive_player_one(delta)
 	if game_mode == 2 and kart2:
@@ -1565,30 +1635,57 @@ func _finish_race(winner = 1):
 	race_started = false
 	finish_player = winner
 	speed = 0.0
+	speed2 = 0.0
+	var reward = 60 + collected_items * 20 + collected_coins * 10
 	if not race_reward_awarded:
-		var reward = 60 + collected_items * 20 + collected_coins * 10
 		wallet_coins += reward
 		race_reward_awarded = true
 		_save_progress()
-	speed2 = 0.0
 	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
+	if cup_active:
+		if game_mode == 1:
+			cup_points_p1 += CUP_POINTS_WIN
+		else:
+			cup_points_p1 += CUP_POINTS_WIN if winner == 1 else CUP_POINTS_SECOND
+			cup_points_p2 += CUP_POINTS_WIN if winner == 2 else CUP_POINTS_SECOND
+		if cup_race_index == CUP_RACES - 1:
+			wallet_coins += 100
+			_save_progress()
 	var result = Label.new()
-	var reward_text = "Pieces gagnees : %d\nPieces ramassees : %d\nSolde : %d" % [60 + collected_items * 20 + collected_coins * 10,collected_coins,wallet_coins]
-	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\n%s\nTemps : %02d:%02d" % [
-		winner_name,collected_items,reward_text,int(race_time/60.0),int(fposmod(race_time,60.0))
+	var cup_text = ""
+	if cup_active:
+		cup_text = "\nGRAND PRIX %d/%d\n%s : %d points" % [cup_race_index+1,CUP_RACES,CHARACTERS[selected_character].name,cup_points_p1]
+		if game_mode == 2:
+			cup_text += "\n%s : %d points" % [CHARACTERS[selected_character2].name,cup_points_p2]
+		if cup_race_index == CUP_RACES-1:
+			cup_text += "\nCOUPE TERMINEE ! BONUS : 100 PIECES"
+	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d%s\nRecompense : %d pieces\nSolde : %d\nTemps : %02d:%02d" % [
+		winner_name,collected_items,cup_text,reward,wallet_coins,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
-	result.rect_position = Vector2(350,230)
-	result.rect_size = Vector2(666,220)
+	result.rect_position = Vector2(300,175)
+	result.rect_size = Vector2(760,300)
 	result.align = Label.ALIGN_CENTER
 	result.add_color_override("font_color",Color(0.25,0.9,1.0))
 	race_layer.add_child(result)
 	var back = Button.new()
-	back.text = "RETOUR AU MENU"
-	back.rect_position = Vector2(515,480)
-	back.rect_size = Vector2(330,70)
-	back.connect("pressed",self,"_return_to_menu")
+	if cup_active and cup_race_index < CUP_RACES-1:
+		back.text = "COURSE SUIVANTE"
+		back.connect("pressed",self,"_start_next_cup_race")
+	else:
+		back.text = "RETOUR AU MENU"
+		back.connect("pressed",self,"_return_to_menu")
+	back.rect_position = Vector2(515,500)
+	back.rect_size = Vector2(330,65)
 	race_layer.add_child(back)
 	back.grab_focus()
+
+func _start_next_cup_race():
+	if not cup_active or cup_race_index >= CUP_RACES-1:
+		return
+	cup_race_index += 1
+	selected_track = (selected_track + 1) % TRACKS.size()
+	_return_to_menu()
+	_start_race()
 
 func _return_to_menu():
 	if race_layer:
