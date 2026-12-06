@@ -72,14 +72,17 @@ var lap_gate_armed = false
 var http_server = null
 var http_peer = null
 var http_buffer = ""
-var web_controls = {"gas":false,"brake":false,"left":false,"right":false,"jump":false}
-var web_controls2 = {"gas":false,"brake":false,"left":false,"right":false,"jump":false}
+var web_controls = {"gas":false,"brake":false,"left":false,"right":false,"jump":false,"drift":false,"item":false}
+var web_controls2 = {"gas":false,"brake":false,"left":false,"right":false,"jump":false,"drift":false,"item":false}
 var web_jump_previous = false
+var web_item_previous = false
+var web_item2_previous = false
 var gamepad_last_input_ms = 0
 var gamepad2_last_input_ms = 0
 var kart_vertical_speed = 0.0
 var gamepad_url = "Manette iPhone : démarrage..."
 var boost_timer = 0.0
+var boost_timer2 = 0.0
 var turbo_cooldown = 0.0
 var ramp_cooldown = 0.0
 var turbo_positions = []
@@ -100,6 +103,18 @@ var garage_turbo_button = null
 var garage_handling_button = null
 var race_reward_awarded = false
 const UPGRADE_MAX_LEVEL = 3
+const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE"]
+var held_item = 0
+var held_item2 = 0
+var drift_charge = 0.0
+var drift_charge2 = 0.0
+var drift_boost_timer = 0.0
+var drift_boost_timer2 = 0.0
+var shield_timer = 0.0
+var shield_timer2 = 0.0
+var ai_slow_timer = 0.0
+var coin_items = []
+var collected_coins = 0
 
 func _ready():
 	_load_progress()
@@ -114,7 +129,9 @@ func _setup_input():
 		"brake":[KEY_S,KEY_DOWN],
 		"steer_left":[KEY_A,KEY_LEFT],
 		"steer_right":[KEY_D,KEY_RIGHT],
-		"jump":[KEY_SPACE]
+		"jump":[KEY_SPACE],
+		"drift":[KEY_SHIFT],
+		"use_item":[KEY_ENTER]
 	}
 	for action in actions.keys():
 		if not InputMap.has_action(action):
@@ -173,12 +190,16 @@ func _poll_gamepad_server():
 		web_controls.left = false
 		web_controls.right = false
 		web_controls.jump = false
+		web_controls.drift = false
+		web_controls.item = false
 	if OS.get_ticks_msec() - gamepad2_last_input_ms > 650:
 		web_controls2.gas = false
 		web_controls2.brake = false
 		web_controls2.left = false
 		web_controls2.right = false
 		web_controls2.jump = false
+		web_controls2.drift = false
+		web_controls2.item = false
 	var available = http_peer.get_available_bytes()
 	if available > 0:
 		var packet = http_peer.get_partial_data(available)
@@ -227,6 +248,8 @@ func _poll_gamepad_server():
 			target_controls.left = bool(values.get("left",false))
 			target_controls.right = bool(values.get("right",false))
 			target_controls.jump = bool(values.get("jump",false))
+			target_controls.drift = bool(values.get("drift",false))
+			target_controls.item = bool(values.get("item",false))
 			if player_id == 1:
 				gamepad_last_input_ms = OS.get_ticks_msec()
 			else:
@@ -517,6 +540,16 @@ func _start_race():
 	race_time = 0.0
 	boost_timer = 0.0
 	collected_items = 0
+	collected_coins = 0
+	held_item = 0
+	held_item2 = 0
+	drift_charge = 0.0
+	drift_charge2 = 0.0
+	drift_boost_timer = 0.0
+	drift_boost_timer2 = 0.0
+	shield_timer = 0.0
+	shield_timer2 = 0.0
+	ai_slow_timer = 0.0
 	lap = 1
 	lap2 = 1
 	speed = 0.0
@@ -656,6 +689,7 @@ func _add_race_features(accent_color):
 		ramp.material_override = _material(accent_color.darkened(0.2))
 		add_child(ramp)
 	bonus_items.clear()
+	coin_items.clear()
 	for index in range(1,route.size(),2):
 		var pos = route[index] + Vector3(0,1.25,0)
 		var item = MeshInstance.new()
@@ -666,6 +700,18 @@ func _add_race_features(accent_color):
 		item.material_override = _material(accent_color.lightened(0.35))
 		add_child(item)
 		bonus_items.append(item)
+	for index in range(route.size()):
+		var coin = MeshInstance.new()
+		var coin_mesh = CylinderMesh.new()
+		coin_mesh.top_radius = 0.48
+		coin_mesh.bottom_radius = 0.48
+		coin_mesh.height = 0.16
+		coin.mesh = coin_mesh
+		coin.rotation_degrees.x = 90
+		coin.translation = route[index].linear_interpolate(route[(index+1) % route.size()],0.52) + Vector3(0,1.05,0)
+		coin.material_override = _material(Color(1.0,0.72,0.12))
+		add_child(coin)
+		coin_items.append(coin)
 
 func _add_scenery(kind,accent_color):
 	var rng = RandomNumberGenerator.new()
@@ -968,7 +1014,7 @@ func _process(delta):
 	for i in range(ai_karts.size()):
 		var bot = ai_karts[i]
 		var route = bot.get_meta("route_points")
-		var skill_variation = 1.0 + 0.07*sin(race_time*0.55+float(i)*2.0)
+		var skill_variation = (0.72 if ai_slow_timer > 0.0 else 1.0) * (1.0 + 0.07*sin(race_time*0.55+float(i)*2.0))
 		var phase = fposmod(float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed")) * skill_variation,float(route.size()))
 		bot.set_meta("phase",phase)
 		var index = int(floor(phase))
@@ -983,18 +1029,26 @@ func _process(delta):
 		bot.rotation.y = atan2(-direction.x,-direction.z)
 	if boost_timer > 0.0:
 		boost_timer = max(0.0,boost_timer-delta)
+	drift_boost_timer = max(0.0,drift_boost_timer-delta)
+	drift_boost_timer2 = max(0.0,drift_boost_timer2-delta)
+	shield_timer = max(0.0,shield_timer-delta)
+	shield_timer2 = max(0.0,shield_timer2-delta)
+	ai_slow_timer = max(0.0,ai_slow_timer-delta)
 	turbo_cooldown = max(0.0,turbo_cooldown-delta)
 	ramp_cooldown = max(0.0,ramp_cooldown-delta)
 	for item in bonus_items:
 		if is_instance_valid(item):
 			item.rotate_y(delta*1.8)
+	for coin in coin_items:
+		if is_instance_valid(coin):
+			coin.rotate_y(delta*2.5)
 	if kart and hud:
 		hud.text = "J1 %s  |  %s  |  TOUR %d/%d  |  %03d km/h  |  %02d:%02d" % [
 			CHARACTERS[selected_character].name,TRACKS[selected_track].name,lap,TOTAL_LAPS,
 			int(abs(speed)*4.0),int(race_time/60.0),int(fposmod(race_time,60.0))
-		]
+		] + "  |  OBJET: " + ITEM_NAMES[held_item] + "  |  PIECES: " + str(collected_coins)
 	if game_mode == 2 and kart2 and hud2 and camera2:
-		hud2.text = "J2 %s  |  TOUR %d/%d  |  %03d km/h" % [CHARACTERS[selected_character2].name,lap2,TOTAL_LAPS,int(abs(speed2)*4.0)]
+		hud2.text = "J2 %s  |  TOUR %d/%d  |  %03d km/h  |  OBJET: %s" % [CHARACTERS[selected_character2].name,lap2,TOTAL_LAPS,int(abs(speed2)*4.0),ITEM_NAMES[held_item2]]
 		var camera_position = kart2.global_transform.origin + kart2.global_transform.basis.z * 11.0 + Vector3(0,7,0)
 		camera2.global_transform.origin = camera_position
 		camera2.look_at(kart2.global_transform.origin + Vector3(0,0.6,0),Vector3.UP)
@@ -1006,6 +1060,9 @@ func _physics_process(delta):
 	if game_mode == 2 and kart2:
 		_drive_player_two(delta)
 	_check_bonus_pickups()
+	_check_coin_pickups()
+	_check_drift(delta)
+	_check_item_buttons()
 	_check_turbo_strips()
 	_check_ramps()
 	_update_laps()
@@ -1019,7 +1076,7 @@ func _drive_player_one(delta):
 	if abs(speed) > 0.5:
 		kart.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
-	var effective_speed = speed * (1.65 if boost_timer > 0.0 else 1.0)
+	var effective_speed = speed * (1.65 if boost_timer > 0.0 else (1.35 if drift_boost_timer > 0.0 else 1.0))
 	kart.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
 	var jump_pressed = Input.is_action_pressed("jump") or web_controls.jump
 	if jump_pressed and not web_jump_previous and kart.translation.y <= 0.66:
@@ -1039,7 +1096,7 @@ func _drive_player_two(delta):
 	if abs(speed2) > 0.5:
 		kart2.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed2))
 	var forward = -kart2.global_transform.basis.z
-	var effective_speed = speed2 * (1.65 if boost_timer > 0.0 else 1.0)
+	var effective_speed = speed2 * (1.65 if boost_timer2 > 0.0 else (1.35 if drift_boost_timer2 > 0.0 else 1.0))
 	kart2.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
 	var jump_pressed = web_controls2.jump
 	if jump_pressed and not kart2_jump_previous and kart2.translation.y <= 0.66:
@@ -1072,12 +1129,88 @@ func _check_ramps():
 
 func _check_bonus_pickups():
 	for item in bonus_items:
-		if is_instance_valid(item) and kart.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
+		if not is_instance_valid(item):
+			continue
+		if held_item == 0 and kart.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
+			held_item = randi() % 3 + 1
 			item.queue_free()
-			boost_timer = 2.8
-			collected_items += 1
 			bonus_items.erase(item)
+			collected_items += 1
 			break
+	if game_mode == 2 and kart2 and held_item2 == 0:
+		for item in bonus_items:
+			if is_instance_valid(item) and kart2.global_transform.origin.distance_to(item.global_transform.origin) < 3.2:
+				held_item2 = randi() % 3 + 1
+				item.queue_free()
+				bonus_items.erase(item)
+				collected_items += 1
+				break
+
+func _check_coin_pickups():
+	for coin in coin_items:
+		if not is_instance_valid(coin):
+			continue
+		if kart.global_transform.origin.distance_to(coin.global_transform.origin) < 2.2:
+			coin.queue_free()
+			coin_items.erase(coin)
+			collected_coins += 1
+			break
+	if game_mode == 2 and kart2:
+		for coin in coin_items:
+			if is_instance_valid(coin) and kart2.global_transform.origin.distance_to(coin.global_transform.origin) < 2.2:
+				coin.queue_free()
+				coin_items.erase(coin)
+				collected_coins += 1
+				break
+
+func _check_drift(delta):
+	var steering1 = max(Input.get_action_strength("steer_right"),float(web_controls.right)) - max(Input.get_action_strength("steer_left"),float(web_controls.left))
+	var drifting1 = (Input.is_action_pressed("drift") or web_controls.drift) and abs(steering1) > 0.2 and speed > 5.0
+	if drifting1:
+		drift_charge = min(2.0,drift_charge+delta)
+	elif drift_charge > 0.35:
+		drift_boost_timer = max(drift_boost_timer,0.55 + drift_charge*0.35)
+		drift_charge = 0.0
+	else:
+		drift_charge = 0.0
+	if game_mode == 2 and kart2:
+		var steering2 = float(web_controls2.right) - float(web_controls2.left)
+		var drifting2 = web_controls2.drift and abs(steering2) > 0.2 and speed2 > 5.0
+		if drifting2:
+			drift_charge2 = min(2.0,drift_charge2+delta)
+		elif drift_charge2 > 0.35:
+			drift_boost_timer2 = max(drift_boost_timer2,0.55 + drift_charge2*0.35)
+			drift_charge2 = 0.0
+		else:
+			drift_charge2 = 0.0
+
+func _check_item_buttons():
+	var use1 = Input.is_action_just_pressed("use_item") or (web_controls.item and not web_item_previous)
+	var use2 = web_controls2.item and not web_item2_previous
+	if use1 and held_item > 0:
+		_apply_item(1,held_item)
+		held_item = 0
+	if game_mode == 2 and use2 and held_item2 > 0:
+		_apply_item(2,held_item2)
+		held_item2 = 0
+	web_item_previous = web_controls.item
+	web_item2_previous = web_controls2.item
+
+func _apply_item(player_id,item_id):
+	if player_id == 1:
+		if item_id == 1:
+			boost_timer = max(boost_timer,2.6)
+		elif item_id == 2:
+			shield_timer = 5.0
+		elif item_id == 3:
+			ai_slow_timer = 2.4
+	else:
+		if item_id == 1:
+			boost_timer2 = max(boost_timer2,2.6)
+		elif item_id == 2:
+			shield_timer2 = 5.0
+		elif item_id == 3:
+			ai_slow_timer = 2.4
 
 func _update_laps(second_player = false):
 	var start = _track_points()[0]
@@ -1108,14 +1241,14 @@ func _finish_race(winner = 1):
 	finish_player = winner
 	speed = 0.0
 	if not race_reward_awarded:
-		var reward = 60 + collected_items * 20
+		var reward = 60 + collected_items * 20 + collected_coins * 10
 		wallet_coins += reward
 		race_reward_awarded = true
 		_save_progress()
 	speed2 = 0.0
 	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
 	var result = Label.new()
-	var reward_text = "Pieces gagnees : %d\nSolde : %d" % [60 + collected_items * 20,wallet_coins]
+	var reward_text = "Pieces gagnees : %d\nPieces de piste : %d\nSolde : %d" % [60 + collected_items * 20 + collected_coins * 10,collected_coins,wallet_coins]
 	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\n%s\nTemps : %02d:%02d" % [
 		winner_name,collected_items,reward_text,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
