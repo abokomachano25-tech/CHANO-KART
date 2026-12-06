@@ -65,6 +65,10 @@ var gamepad_last_input_ms = 0
 var kart_vertical_speed = 0.0
 var gamepad_url = "Manette iPhone : démarrage..."
 var boost_timer = 0.0
+var turbo_cooldown = 0.0
+var ramp_cooldown = 0.0
+var turbo_positions = []
+var ramp_positions = []
 var bonus_items = []
 var collected_items = 0
 
@@ -405,6 +409,8 @@ func _add_shortcuts(road_color,accent_color):
 
 func _add_race_features(accent_color):
 	var route = _track_points()
+	turbo_positions.clear()
+	ramp_positions.clear()
 	var turbo_material = _material(accent_color.lightened(0.25))
 	for index in [1,4]:
 		var a = route[index % route.size()]
@@ -420,11 +426,14 @@ func _add_race_features(accent_color):
 		strip.rotation.y = yaw
 		strip.material_override = turbo_material
 		add_child(strip)
+		turbo_positions.append(middle)
 		var ramp = MeshInstance.new()
 		var ramp_mesh = CubeMesh.new()
 		ramp_mesh.size = Vector3(6,0.5,4)
 		ramp.mesh = ramp_mesh
-		ramp.translation = a.linear_interpolate(b,0.72) + Vector3(0,0.30,0)
+		var ramp_position = a.linear_interpolate(b,0.72)
+		ramp.translation = ramp_position + Vector3(0,0.30,0)
+		ramp_positions.append(ramp_position)
 		ramp.rotation.y = yaw
 		ramp.rotation.x = -0.12
 		ramp.material_override = _material(accent_color.darkened(0.2))
@@ -673,6 +682,8 @@ func _process(delta):
 		bot.rotation.y = atan2(-direction.x,-direction.z)
 	if boost_timer > 0.0:
 		boost_timer = max(0.0,boost_timer-delta)
+	turbo_cooldown = max(0.0,turbo_cooldown-delta)
+	ramp_cooldown = max(0.0,ramp_cooldown-delta)
 	for item in bonus_items:
 		if is_instance_valid(item):
 			item.rotate_y(delta*1.8)
@@ -705,7 +716,27 @@ func _physics_process(delta):
 			kart.translation.y = 0.65
 			kart_vertical_speed = 0.0
 	_check_bonus_pickups()
+	_check_turbo_strips()
+	_check_ramps()
 	_update_laps()
+
+func _check_turbo_strips():
+	if turbo_cooldown > 0.0:
+		return
+	for pos in turbo_positions:
+		if Vector2(kart.translation.x-pos.x,kart.translation.z-pos.z).length() < 4.0:
+			boost_timer = max(boost_timer,1.5)
+			turbo_cooldown = 2.5
+			return
+
+func _check_ramps():
+	if ramp_cooldown > 0.0 or abs(speed) < 6.0 or kart.translation.y > 0.66:
+		return
+	for pos in ramp_positions:
+		if Vector2(kart.translation.x-pos.x,kart.translation.z-pos.z).length() < 3.2:
+			kart_vertical_speed = 7.4
+			ramp_cooldown = 1.6
+			return
 
 func _check_bonus_pickups():
 	for item in bonus_items:
