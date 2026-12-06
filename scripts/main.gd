@@ -470,7 +470,7 @@ func _show_menu():
 	panel.add_child(difficulty_select)
 
 	var info = Label.new()
-	info.text = "30 PILOTES  •  30 CIRCUITS  •  3 ADVERSAIRES IA  |  HORS LIGNE"
+	info.text = "30 PILOTES  •  30 CIRCUITS  •  7 IA EN SOLO / 6 A DEUX  |  HORS LIGNE"
 	info.rect_position = Vector2(55,435)
 	info.rect_size = Vector2(756,25)
 	info.align = Label.ALIGN_CENTER
@@ -1686,6 +1686,16 @@ func _make_kart_model(parent,color,body_style = 0,pilot_index = 0):
 	visor.translation = Vector3(0,1.16,-0.34)
 	visor.material_override = _material(Color(0.025,0.045,0.08))
 	parent.add_child(visor)
+	# Petit insigne lumineux propre a chaque pilote, avec tres peu de geometrie.
+	var pilot_mark_color = Color(0.22 + float(int(pilot_index)%3)*0.25,0.82 - float(int(pilot_index)%4)*0.15,0.96 - float(int(pilot_index)%5)*0.13)
+	var pilot_mark = MeshInstance.new()
+	var pilot_mark_mesh = SphereMesh.new()
+	pilot_mark_mesh.radius = 0.085
+	pilot_mark_mesh.height = 0.12
+	pilot_mark.mesh = pilot_mark_mesh
+	pilot_mark.translation = Vector3(0,1.37,-0.255)
+	pilot_mark.material_override = _material(pilot_mark_color)
+	parent.add_child(pilot_mark)
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
 	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15),Vector3(1.55,0.62,3.15),Vector3(2.2,0.58,2.0),Vector3(1.75,0.88,2.45),Vector3(1.42,0.56,2.35),Vector3(1.92,0.48,2.8),Vector3(2.15,0.82,2.55),Vector3(1.62,0.9,2.7),Vector3(1.35,0.42,3.2),Vector3(2.05,0.62,2.15),Vector3(1.48,0.72,2.45),Vector3(1.78,0.5,2.95),Vector3(1.88,0.7,2.35),Vector3(1.52,0.58,2.6),Vector3(2.25,0.76,2.2),Vector3(1.32,0.46,2.85),Vector3(1.72,0.66,3.0),Vector3(1.58,0.82,2.4),Vector3(2.12,0.54,2.65),Vector3(1.46,0.74,2.75),Vector3(1.96,0.62,2.5),Vector3(1.68,0.92,2.3),Vector3(1.38,0.5,3.35),Vector3(2.18,0.7,2.45),Vector3(1.82,0.86,2.85),Vector3(1.58,0.64,3.25)]
