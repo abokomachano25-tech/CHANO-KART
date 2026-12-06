@@ -670,7 +670,8 @@ func _process(delta):
 	for i in range(ai_karts.size()):
 		var bot = ai_karts[i]
 		var route = bot.get_meta("route_points")
-		var phase = fposmod(float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed")),float(route.size()))
+		var skill_variation = 1.0 + 0.07*sin(race_time*0.55+float(i)*2.0)
+		var phase = fposmod(float(bot.get_meta("phase")) + delta * float(bot.get_meta("speed")) * skill_variation,float(route.size()))
 		bot.set_meta("phase",phase)
 		var index = int(floor(phase))
 		var blend = phase - float(index)
@@ -678,6 +679,8 @@ func _process(delta):
 		var b = route[(index+1) % route.size()]
 		var target = a.linear_interpolate(b,blend)
 		var direction = b - a
+		var side = Vector3(direction.z,0,-direction.x).normalized()
+		target += side * sin(phase*1.8+float(i)*2.1) * 1.25
 		bot.translation = Vector3(target.x,0.55,target.z)
 		bot.rotation.y = atan2(-direction.x,-direction.z)
 	if boost_timer > 0.0:
