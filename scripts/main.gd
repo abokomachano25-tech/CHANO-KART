@@ -1533,6 +1533,15 @@ func _process(delta):
 	for coin in coin_items:
 		if is_instance_valid(coin):
 			coin.rotate_y(delta*2.5)
+	# Champ de vision dynamique : sensation de vitesse sans effet graphique coûteux.
+	if camera and kart:
+		var speed_ratio1 = clamp(abs(speed) / max(1.0,_kart_max_speed()),0.0,1.0)
+		var target_fov1 = 68.0 + speed_ratio1 * 9.0 + (4.0 if boost_timer > 0.0 or drift_boost_timer > 0.0 else 0.0)
+		camera.fov = lerp(camera.fov,target_fov1,clamp(delta*3.5,0.0,1.0))
+	if camera2 and kart2:
+		var speed_ratio2 = clamp(abs(speed2) / max(1.0,_kart_max_speed()),0.0,1.0)
+		var target_fov2 = 68.0 + speed_ratio2 * 9.0 + (4.0 if boost_timer2 > 0.0 or drift_boost_timer2 > 0.0 else 0.0)
+		camera2.fov = lerp(camera2.fov,target_fov2,clamp(delta*3.5,0.0,1.0))
 	if kart and hud:
 		hud.text = "J1 %s  |  %s  |  TOUR %d/%d  |  %03d km/h  |  %02d:%02d" % [
 			CHARACTERS[selected_character].name,TRACKS[selected_track].name,lap,TOTAL_LAPS,
