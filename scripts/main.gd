@@ -93,6 +93,9 @@ var turbo_cooldown = 0.0
 var ramp_cooldown = 0.0
 var turbo_positions = []
 var ramp_positions = []
+var track_hazard_positions = []
+var hazard_cooldown1 = 0.0
+var hazard_cooldown2 = 0.0
 var bonus_items = []
 var collected_items = 0
 var wallet_coins = 0
@@ -738,6 +741,8 @@ func _start_race():
 	collected_coins = 0
 	collision_cooldown1 = 0.0
 	collision_cooldown2 = 0.0
+	hazard_cooldown1 = 0.0
+	hazard_cooldown2 = 0.0
 	held_item = 0
 	held_item2 = 0
 	drift_charge = 0.0
@@ -879,6 +884,7 @@ func _add_race_features(accent_color):
 	var route = _track_points()
 	turbo_positions.clear()
 	ramp_positions.clear()
+	track_hazard_positions.clear()
 	var turbo_material = _material(accent_color.lightened(0.25))
 	for index in [1,4]:
 		var a = route[index % route.size()]
@@ -908,6 +914,19 @@ func _add_race_features(accent_color):
 		add_child(ramp)
 	bonus_items.clear()
 	coin_items.clear()
+	if selected_track >= 12:
+		for hazard_index in [2,5]:
+			var hazard_position = route[hazard_index % route.size()]
+			track_hazard_positions.append(hazard_position)
+			var hazard_mesh = MeshInstance.new()
+			var hazard_shape = CylinderMesh.new()
+			hazard_shape.top_radius = 2.1
+			hazard_shape.bottom_radius = 2.1
+			hazard_shape.height = 0.18
+			hazard_mesh.mesh = hazard_shape
+			hazard_mesh.translation = hazard_position + Vector3(0,0.24,0)
+			hazard_mesh.material_override = _material(accent_color.lightened(0.35))
+			add_child(hazard_mesh)
 	for index in range(1,route.size(),2):
 		var pos = route[index] + Vector3(0,1.25,0)
 		var item = MeshInstance.new()
@@ -1361,6 +1380,7 @@ func _physics_process(delta):
 	_check_ai_collisions()
 	_check_turbo_strips()
 	_check_ramps()
+	_check_track_hazards()
 	_update_laps()
 	if game_mode == 2:
 		_update_laps(true)
@@ -1417,6 +1437,21 @@ func _check_turbo_strips():
 			boost_timer = max(boost_timer,1.5)
 			turbo_cooldown = 2.5
 			return
+
+func _check_track_hazards():
+	hazard_cooldown1 = max(0.0,hazard_cooldown1-get_physics_process_delta_time())
+	hazard_cooldown2 = max(0.0,hazard_cooldown2-get_physics_process_delta_time())
+	for hazard_position in track_hazard_positions:
+		if kart and hazard_cooldown1 <= 0.0:
+			var distance1 = Vector2(kart.translation.x-hazard_position.x,kart.translation.z-hazard_position.z).length()
+			if distance1 < 2.8:
+				speed = max(0.0,speed*0.62)
+				hazard_cooldown1 = 1.8
+		if game_mode == 2 and kart2 and hazard_cooldown2 <= 0.0:
+			var distance2 = Vector2(kart2.translation.x-hazard_position.x,kart2.translation.z-hazard_position.z).length()
+			if distance2 < 2.8:
+				speed2 = max(0.0,speed2*0.62)
+				hazard_cooldown2 = 1.8
 
 func _check_ramps():
 	if ramp_cooldown > 0.0 or abs(speed) < 6.0 or kart.translation.y > 0.66:
