@@ -1075,7 +1075,7 @@ func _build_ai():
 		_make_kart_model(bot,colors[i])
 		bot.set_meta("phase",1.0+float(i)*0.55)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
-		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale
+		bot.set_meta("speed",(0.42 + float(i)*0.045)*difficulty_scale)
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
