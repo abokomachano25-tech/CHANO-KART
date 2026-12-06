@@ -160,7 +160,7 @@ var cup_continuing = false
 var cup_race_index = 0
 var cup_points_p1 = 0
 var cup_points_p2 = 0
-var cup_ai_points = [0,0,0]
+var cup_ai_points = [0,0,0,0,0,0,0]
 var ai_difficulty = 1
 var race_countdown = 0.0
 var countdown_label = null
@@ -808,14 +808,14 @@ func _start_race():
 			cup_race_index = 0
 			cup_points_p1 = 0
 			cup_points_p2 = 0
-			cup_ai_points = [0,0,0]
+			_reset_cup_ai_points()
 		cup_continuing = false
 	else:
 		cup_active = false
 		cup_race_index = 0
 		cup_points_p1 = 0
 		cup_points_p2 = 0
-		cup_ai_points = [0,0,0]
+		_reset_cup_ai_points()
 	race_countdown = 3.5
 	race_reward_awarded = false
 	player1_finished = false
@@ -1284,16 +1284,26 @@ func _build_player2():
 	kart2_vertical_speed = 0.0
 	kart2_jump_previous = false
 
+func _ai_racer_count():
+	# 8 concurrents au total : 1 joueur + 7 IA, ou 2 joueurs + 6 IA.
+	return 6 if game_mode == 2 else 7
+
+func _reset_cup_ai_points():
+	cup_ai_points.clear()
+	for i in range(_ai_racer_count()):
+		cup_ai_points.append(0)
+
 func _build_ai():
 	ai_karts.clear()
-	var colors = [Color(1.0,0.22,0.08),Color(0.72,0.18,0.95),Color(0.18,0.82,0.28)]
+	var colors = [Color(1.0,0.22,0.08),Color(0.72,0.18,0.95),Color(0.18,0.82,0.28),Color(1.0,0.72,0.12),Color(0.12,0.78,0.92),Color(0.95,0.32,0.58),Color(0.68,0.82,0.25)]
 	var route = _track_points()
-	for i in range(3):
+	for i in range(_ai_racer_count()):
 		var bot = Spatial.new()
 		add_child(bot)
-		_make_kart_model(bot,colors[i],(i+1)%5)
-		bot.set_meta("phase",1.0+float(i)*0.55)
-		bot.set_meta("total_progress",1.0+float(i)*0.55)
+		_make_kart_model(bot,colors[i % colors.size()],(i+1)%5)
+		var grid_progress = 1.0+float(i)*0.62
+		bot.set_meta("phase",grid_progress)
+		bot.set_meta("total_progress",grid_progress)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
 		# Chaque rival possède un tempérament de conduite distinct.
 		var personality_speed = [1.02,0.98,1.04][i]
@@ -2113,7 +2123,8 @@ func _finish_race(winner = 1):
 		cup_text = "\nGRAND PRIX %d/%d\n%s : %d pts" % [cup_race_index+1,CUP_RACES,CHARACTERS[selected_character].name,cup_points_p1]
 		if game_mode == 2:
 			cup_text += "\n%s : %d pts" % [CHARACTERS[selected_character2].name,cup_points_p2]
-		cup_text += "\nIA 1 : %d  |  IA 2 : %d  |  IA 3 : %d" % [cup_ai_points[0],cup_ai_points[1],cup_ai_points[2]]
+		for ai_index in range(cup_ai_points.size()):
+			cup_text += "\nIA %d : %d pts" % [ai_index+1,cup_ai_points[ai_index]]
 		if cup_race_index == CUP_RACES-1:
 			cup_text += "\nCOUPE TERMINEE ! BONUS : 100 PIECES"
 	var standings_text = "CLASSEMENT : "
