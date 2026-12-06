@@ -125,7 +125,7 @@ var cup_ai_points = [0,0,0]
 var ai_difficulty = 1
 var race_countdown = 0.0
 var countdown_label = null
-const CUP_RACES = 4
+const CUP_RACES = 6
 const CUP_POINTS_WIN = 10
 const CUP_POINTS_SECOND = 6
 const UPGRADE_MAX_LEVEL = 3
@@ -381,7 +381,7 @@ func _show_menu():
 	format_select.rect_position = Vector2(475,298)
 	format_select.rect_size = Vector2(300,48)
 	format_select.add_item("COURSE UNIQUE")
-	format_select.add_item("GRAND PRIX - 4 COURSES")
+	format_select.add_item("GRAND PRIX - 6 COURSES")
 	format_select.select(race_format)
 	format_select.connect("item_selected",self,"_on_format_selected")
 	panel.add_child(format_select)
