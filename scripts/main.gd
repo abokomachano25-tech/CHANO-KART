@@ -1389,14 +1389,14 @@ func _make_kart_model(parent,color,body_style = 0):
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
 	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15),Vector3(1.55,0.62,3.15),Vector3(2.2,0.58,2.0),Vector3(1.75,0.88,2.45),Vector3(1.42,0.56,2.35),Vector3(1.92,0.48,2.8),Vector3(2.15,0.82,2.55),Vector3(1.62,0.9,2.7),Vector3(1.35,0.42,3.2),Vector3(2.05,0.62,2.15),Vector3(1.48,0.72,2.45),Vector3(1.78,0.5,2.95),Vector3(1.88,0.7,2.35),Vector3(1.52,0.58,2.6),Vector3(2.25,0.76,2.2),Vector3(1.32,0.46,2.85),Vector3(1.72,0.66,3.0),Vector3(1.58,0.82,2.4),Vector3(2.12,0.54,2.65),Vector3(1.46,0.74,2.75),Vector3(1.96,0.62,2.5),Vector3(1.68,0.92,2.3),Vector3(1.38,0.5,3.35),Vector3(2.18,0.7,2.45),Vector3(1.82,0.86,2.85),Vector3(1.58,0.64,3.25)]
-	body_mesh.size = body_sizes[clamp(int(body_style),0,7)]
+	body_mesh.size = body_sizes[clamp(int(body_style),0,KART_NAMES.size()-1)]
 	body.mesh = body_mesh
 	body.material_override = _material(color)
 	parent.add_child(body)
 	var nose = MeshInstance.new()
 	var nose_mesh = CubeMesh.new()
 	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72),Vector3(1.0,0.24,1.1),Vector3(1.7,0.2,0.62),Vector3(1.25,0.38,0.82),Vector3(0.9,0.2,0.7),Vector3(1.4,0.18,0.9),Vector3(1.65,0.32,0.78),Vector3(1.1,0.3,1.0),Vector3(0.85,0.16,1.15),Vector3(1.5,0.24,0.68),Vector3(1.0,0.28,0.8),Vector3(1.3,0.18,1.05),Vector3(1.45,0.26,0.74),Vector3(0.95,0.22,0.88),Vector3(1.7,0.3,0.7),Vector3(0.8,0.18,0.95),Vector3(1.35,0.24,1.0),Vector3(1.15,0.32,0.72),Vector3(1.6,0.2,0.92),Vector3(0.92,0.26,0.98),Vector3(1.48,0.28,0.82),Vector3(1.2,0.36,0.76),Vector3(0.88,0.2,1.2),Vector3(1.62,0.24,0.86),Vector3(1.38,0.34,0.92),Vector3(1.05,0.24,1.12)]
-	nose_mesh.size = nose_sizes[clamp(int(body_style),0,7)]
+	nose_mesh.size = nose_sizes[clamp(int(body_style),0,KART_NAMES.size()-1)]
 	nose.mesh = nose_mesh
 	nose.translation = Vector3(0,0.38,-1.05)
 	nose.material_override = _material(color.lightened(0.25))
