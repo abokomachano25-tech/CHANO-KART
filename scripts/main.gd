@@ -158,6 +158,8 @@ const SHOP_ITEM_NAMES = ["","","","","","","SURBOOST","SUPER BOUCLIER","ONDE DE 
 const SHOP_ITEM_DESCRIPTIONS = ["","","","","","","Grande accélération temporaire","Protection renforcée pendant 8 secondes","Repousse et ralentit les concurrents proches","Récupère immédiatement de la vitesse","Ajoute 3 pièces à ta récompense"]
 
 func _ready():
+	# Profil de base prudent pour rester fluide sur les Android TV modestes.
+	Engine.target_fps = 30
 	_load_progress()
 	_setup_input()
 	_build_world()
