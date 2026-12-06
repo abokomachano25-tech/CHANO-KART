@@ -24,7 +24,21 @@ const CHARACTERS = [
 	{"name":"EMBER", "color":Color(1.0,0.24,0.08), "style":"Pilote flamme"},
 	{"name":"AERO", "color":Color(0.35,0.72,1.0), "style":"Pilote aérien"},
 	{"name":"SHADOW", "color":Color(0.22,0.18,0.32), "style":"Pilote furtif"},
-	{"name":"COMET", "color":Color(0.95,0.82,0.42), "style":"Pilote cosmique"}
+	{"name":"COMET", "color":Color(0.95,0.82,0.42), "style":"Pilote cosmique"},
+	{"name":"BERLIN", "color":Color(0.20,0.48,0.92), "style":"Pilote stratège"},
+	{"name":"CAPRICE", "color":Color(0.98,0.36,0.62), "style":"Pilote audacieux"},
+	{"name":"JUNIOR", "color":Color(0.28,0.82,0.48), "style":"Jeune pilote rapide"},
+	{"name":"ESPÈRENT", "color":Color(0.98,0.76,0.22), "style":"Pilote lumineux"},
+	{"name":"ESPEREL", "color":Color(0.55,0.36,0.92), "style":"Pilote mystique"},
+	{"name":"ARCHANGE", "color":Color(0.82,0.90,1.0), "style":"Pilote céleste"},
+	{"name":"VANN", "color":Color(0.95,0.32,0.18), "style":"Pilote intrépide"},
+	{"name":"CAPRICIA", "color":Color(1.0,0.48,0.72), "style":"Pilote élégante"},
+	{"name":"BODEL", "color":Color(0.30,0.88,0.82), "style":"Pilote aventurière"},
+	{"name":"CHRISTELLE", "color":Color(0.76,0.52,1.0), "style":"Pilote étoile"},
+	{"name":"ORION", "color":Color(0.22,0.72,1.0), "style":"Pilote des constellations"},
+	{"name":"FROST", "color":Color(0.62,0.90,1.0), "style":"Pilote des glaces"},
+	{"name":"RAVEN", "color":Color(0.28,0.24,0.40), "style":"Pilote de l'ombre"},
+	{"name":"SAKURA", "color":Color(1.0,0.62,0.76), "style":"Pilote des fleurs"}
 ]
 
 const TRACKS = [
@@ -45,7 +59,19 @@ const TRACKS = [
 	{"name":"MUSHROOM CLOUDS", "desc":"Foret de champignons geants et ilots pastel", "ground":Color(0.18,0.30,0.22), "road":Color(0.18,0.20,0.19), "accent":Color(1.0,0.45,0.72), "prop":8},
 	{"name":"CLOCKWORK CARNIVAL", "desc":"Grande fete foraine mecanique et horloges geantes", "ground":Color(0.24,0.12,0.24), "road":Color(0.19,0.16,0.22), "accent":Color(1.0,0.72,0.18), "prop":9},
 	{"name":"BUBBLE PLANET", "desc":"Planete de bulles geantes et plateformes flottantes", "ground":Color(0.08,0.18,0.34), "road":Color(0.14,0.20,0.31), "accent":Color(0.35,0.92,1.0), "prop":10},
-	{"name":"MIRROR MAZE", "desc":"Labyrinthe de miroirs et couloirs lumineux", "ground":Color(0.12,0.12,0.20), "road":Color(0.17,0.17,0.24), "accent":Color(0.88,0.55,1.0), "prop":11}
+	{"name":"MIRROR MAZE", "desc":"Labyrinthe de miroirs et couloirs lumineux", "ground":Color(0.12,0.12,0.20), "road":Color(0.17,0.17,0.24), "accent":Color(0.88,0.55,1.0), "prop":11},
+	{"name":"LAVA FACTORY", "desc":"Usine brûlante, convoyeurs et coulées de lave", "ground":Color(0.22,0.055,0.025), "road":Color(0.18,0.13,0.12), "accent":Color(1.0,0.28,0.035), "prop":2},
+	{"name":"CRYSTAL CAVES", "desc":"Grottes scintillantes et cristaux géants", "ground":Color(0.10,0.17,0.30), "road":Color(0.16,0.20,0.30), "accent":Color(0.35,0.82,1.0), "prop":4},
+	{"name":"JUNGLE TEMPLE", "desc":"Ruines anciennes au cœur d'une jungle dense", "ground":Color(0.045,0.20,0.09), "road":Color(0.14,0.18,0.12), "accent":Color(0.38,0.92,0.28), "prop":3},
+	{"name":"THUNDER CIRCUIT", "desc":"Métropole électrique sous un ciel d'orage", "ground":Color(0.045,0.07,0.16), "road":Color(0.12,0.14,0.22), "accent":Color(0.95,0.88,0.18), "prop":1},
+	{"name":"CORAL COAST", "desc":"Route côtière turquoise et récifs colorés", "ground":Color(0.10,0.42,0.40), "road":Color(0.20,0.24,0.25), "accent":Color(0.12,0.95,0.88), "prop":0},
+	{"name":"HAUNTED CARNIVAL", "desc":"Fête foraine mystérieuse et horloges hantées", "ground":Color(0.12,0.07,0.18), "road":Color(0.17,0.14,0.22), "accent":Color(0.72,0.38,1.0), "prop":9},
+	{"name":"ROCKET STATION", "desc":"Base spatiale et rampes de lancement", "ground":Color(0.055,0.08,0.17), "road":Color(0.14,0.17,0.23), "accent":Color(0.25,0.72,1.0), "prop":7},
+	{"name":"DRAGON VALLEY", "desc":"Vallée rocheuse aux couleurs de braise", "ground":Color(0.25,0.10,0.055), "road":Color(0.20,0.16,0.14), "accent":Color(1.0,0.42,0.08), "prop":2},
+	{"name":"FROZEN LAKE", "desc":"Lac gelé, sapins et passages de glace", "ground":Color(0.45,0.65,0.78), "road":Color(0.19,0.30,0.40), "accent":Color(0.48,0.88,1.0), "prop":4},
+	{"name":"WILD WEST RUSH", "desc":"Canyon du Far West et pistes poussiéreuses", "ground":Color(0.52,0.29,0.12), "road":Color(0.27,0.20,0.14), "accent":Color(1.0,0.68,0.25), "prop":5},
+	{"name":"DREAM GARDEN", "desc":"Jardin fantastique et champignons lumineux", "ground":Color(0.14,0.32,0.20), "road":Color(0.17,0.22,0.18), "accent":Color(0.92,0.48,0.82), "prop":8},
+	{"name":"STORM ISLAND", "desc":"Île sauvage balayée par les vents et les vagues", "ground":Color(0.08,0.22,0.28), "road":Color(0.16,0.20,0.23), "accent":Color(0.35,0.82,1.0), "prop":10}
 ]
 
 var speed = 0.0
@@ -135,6 +161,8 @@ const CUP_POINTS_SECOND = 6
 const UPGRADE_MAX_LEVEL = 3
 const KART_PAINTS = [Color(0.05,0.55,1.0),Color(1.0,0.16,0.20),Color(0.15,0.9,0.42),Color(0.85,0.2,1.0),Color(1.0,0.72,0.08),Color(0.08,0.9,0.88),Color(0.95,0.95,1.0)]
 var kart_paint_index = -1
+var kart_body_index = 0
+var kart_body_select = null
 var paint_select = null
 const ITEM_NAMES = ["AUCUN","TURBO","BOUCLIER","ONDE","ORBE","PIEGE"]
 var held_item = 0
@@ -393,7 +421,7 @@ func _show_menu():
 	panel.add_child(format_select)
 
 	var info = Label.new()
-	info.text = "16 PILOTES  •  18 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
+	info.text = "30 PILOTES  •  30 CIRCUITS  •  3 ADVERSAIRES IA\nCourse en 3 tours  |  Jeu hors ligne"
 	info.rect_position = Vector2(60,355)
 	info.rect_size = Vector2(350,70)
 	info.align = Label.ALIGN_CENTER
@@ -477,7 +505,8 @@ func _load_progress():
 		engine_level = int(save.get_value("upgrades","engine",0))
 		turbo_level = int(save.get_value("upgrades","turbo",0))
 		handling_level = int(save.get_value("upgrades","handling",0))
-		kart_paint_index = int(save.get_value("garage","paint",-1))
+		kart_paint_index = int(save.get_value("garage","paint",-1)
+		kart_body_index = int(save.get_value("garage","body",0)))
 		item_inventory = save.get_value("shop","inventory",item_inventory)
 
 func _save_progress():
@@ -491,6 +520,7 @@ func _save_progress():
 	save.set_value("upgrades","turbo",turbo_level)
 	save.set_value("upgrades","handling",handling_level)
 	save.set_value("garage","paint",kart_paint_index)
+	save.set_value("garage","body",kart_body_index)
 	save.set_value("shop","inventory",item_inventory)
 	save.save("user://chano_kart_save.cfg")
 
@@ -504,8 +534,8 @@ func _open_garage():
 	garage_layer = CanvasLayer.new()
 	add_child(garage_layer)
 	var panel = Panel.new()
-	panel.rect_position = Vector2(250,65)
-	panel.rect_size = Vector2(866,625)
+	panel.rect_position = Vector2(250,35)
+	panel.rect_size = Vector2(866,690)
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color(0.025,0.045,0.10,0.98)
 	style.border_color = Color(0.08,0.65,1.0)
@@ -531,12 +561,12 @@ func _open_garage():
 	_add_garage_upgrade(panel,"TENUE DE ROUTE","Virages plus précis",340,"handling")
 	var paint_label = Label.new()
 	paint_label.text = "PEINTURE DU KART"
-	paint_label.rect_position = Vector2(70,430)
+	paint_label.rect_position = Vector2(70,410)
 	paint_label.rect_size = Vector2(230,35)
 	paint_label.add_color_override("font_color",Color(0.3,0.82,1.0))
 	panel.add_child(paint_label)
 	paint_select = OptionButton.new()
-	paint_select.rect_position = Vector2(340,425)
+	paint_select.rect_position = Vector2(340,405)
 	paint_select.rect_size = Vector2(445,42)
 	paint_select.add_item("COULEUR DU PILOTE")
 	var paint_names = ["BLEU ELECTRIQUE","ROUGE FLAMME","VERT NEON","VIOLET COSMIQUE","OR DORE","TURQUOISE","BLANC POLAIRE"]
@@ -546,15 +576,30 @@ func _open_garage():
 	paint_select.connect("item_selected",self,"_on_paint_selected")
 	panel.add_child(paint_select)
 	var note = Label.new()
-	note.text = "Ameliorations et peinture sauvegardees sur cette TV."
-	note.rect_position = Vector2(50,475)
+	var kart_label = Label.new()
+	kart_label.text = "MODELE DU KART"
+	kart_label.rect_position = Vector2(70,465)
+	kart_label.rect_size = Vector2(230,35)
+	kart_label.add_color_override("font_color",Color(0.3,0.82,1.0))
+	panel.add_child(kart_label)
+	kart_body_select = OptionButton.new()
+	kart_body_select.rect_position = Vector2(340,460)
+	kart_body_select.rect_size = Vector2(445,42)
+	for body_name in ["CLASSIQUE","FUSEE","MUSCLE","AERO","BUGGY"]:
+		kart_body_select.add_item(body_name)
+	kart_body_select.select(clamp(kart_body_index,0,4))
+	kart_body_select.connect("item_selected",self,"_on_kart_body_selected")
+	panel.add_child(kart_body_select)
+	var note = Label.new()
+	note.text = "Ameliorations, peinture et carrosserie sauvegardees sur cette TV."
+	note.rect_position = Vector2(50,515)
 	note.rect_size = Vector2(766,30)
 	note.align = Label.ALIGN_CENTER
 	note.add_color_override("font_color",Color(0.72,0.82,1.0))
 	panel.add_child(note)
 	var back = Button.new()
 	back.text = "RETOUR AU MENU"
-	back.rect_position = Vector2(255,515)
+	back.rect_position = Vector2(255,565)
 	back.rect_size = Vector2(356,62)
 	back.connect("pressed",self,"_close_garage")
 	panel.add_child(back)
@@ -627,6 +672,10 @@ func _buy_upgrade(kind):
 
 func _on_paint_selected(index):
 	kart_paint_index = index - 1
+	_save_progress()
+
+func _on_kart_body_selected(index):
+	kart_body_index = clamp(index,0,4)
 	_save_progress()
 
 func _open_item_shop():
@@ -844,6 +893,30 @@ func _track_points():
 			return [Vector3(-40,0,-28),Vector3(-5,0,-35),Vector3(35,0,-28),Vector3(42,0,0),Vector3(10,0,5),Vector3(35,0,30),Vector3(-10,0,35),Vector3(-42,0,8)]
 		17:
 			return [Vector3(-40,0,-30),Vector3(5,0,-35),Vector3(40,0,-20),Vector3(20,0,0),Vector3(42,0,28),Vector3(-5,0,34),Vector3(-42,0,12)]
+		18:
+			return [Vector3(-40,0,-30),Vector3(-5,0,-36),Vector3(35,0,-28),Vector3(42,0,-5),Vector3(20,0,12),Vector3(40,0,32),Vector3(-12,0,34),Vector3(-42,0,8)]
+		19:
+			return [Vector3(-42,0,-28),Vector3(18,0,-35),Vector3(42,0,-12),Vector3(15,0,2),Vector3(40,0,30),Vector3(-10,0,35),Vector3(-42,0,10)]
+		20:
+			return [Vector3(-40,0,-30),Vector3(0,0,-36),Vector3(38,0,-24),Vector3(24,0,-2),Vector3(42,0,24),Vector3(0,0,35),Vector3(-42,0,12)]
+		21:
+			return [Vector3(-42,0,-30),Vector3(-8,0,-35),Vector3(32,0,-30),Vector3(42,0,-4),Vector3(18,0,10),Vector3(40,0,32),Vector3(-18,0,34),Vector3(-42,0,6)]
+		22:
+			return [Vector3(-40,0,-32),Vector3(30,0,-32),Vector3(42,0,-8),Vector3(5,0,0),Vector3(-30,0,10),Vector3(-40,0,32),Vector3(28,0,34),Vector3(42,0,15)]
+		23:
+			return [Vector3(-42,0,-28),Vector3(0,0,-36),Vector3(42,0,-22),Vector3(30,0,4),Vector3(5,0,30),Vector3(-35,0,34),Vector3(-42,0,4)]
+		24:
+			return [Vector3(-40,0,-30),Vector3(20,0,-35),Vector3(42,0,-10),Vector3(12,0,0),Vector3(42,0,28),Vector3(-5,0,35),Vector3(-42,0,12)]
+		25:
+			return [Vector3(-42,0,-30),Vector3(10,0,-36),Vector3(40,0,-18),Vector3(20,0,0),Vector3(42,0,30),Vector3(-15,0,35),Vector3(-42,0,10)]
+		26:
+			return [Vector3(-40,0,-32),Vector3(32,0,-34),Vector3(42,0,-8),Vector3(12,0,5),Vector3(38,0,32),Vector3(-20,0,34),Vector3(-42,0,4)]
+		27:
+			return [Vector3(-42,0,-30),Vector3(-5,0,-36),Vector3(35,0,-30),Vector3(42,0,-4),Vector3(10,0,8),Vector3(40,0,32),Vector3(-8,0,35),Vector3(-42,0,10)]
+		28:
+			return [Vector3(-40,0,-30),Vector3(25,0,-36),Vector3(42,0,-10),Vector3(18,0,4),Vector3(42,0,30),Vector3(-18,0,34),Vector3(-42,0,8)]
+		29:
+			return [Vector3(-42,0,-30),Vector3(0,0,-36),Vector3(40,0,-25),Vector3(25,0,0),Vector3(42,0,28),Vector3(-5,0,35),Vector3(-42,0,12)]
 		_:
 			return [Vector3(-38,0,-28),Vector3(25,0,-34),Vector3(42,0,-5),Vector3(15,0,8),Vector3(38,0,30),Vector3(-22,0,34),Vector3(-42,0,4)]
 
@@ -928,7 +1001,7 @@ func _add_race_features(accent_color):
 		add_child(ramp)
 	bonus_items.clear()
 	coin_items.clear()
-	if selected_track >= 12:
+	if selected_track in [12,13,14,15,16,17,23,24,25,29]:
 		for hazard_index in [2,5]:
 			var hazard_position = route[hazard_index % route.size()]
 			track_hazard_positions.append(hazard_position)
@@ -1134,7 +1207,7 @@ func _build_player():
 	var player_color = CHARACTERS[selected_character].color
 	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
 		player_color = KART_PAINTS[kart_paint_index]
-	_make_kart_model(kart,player_color)
+	_make_kart_model(kart,player_color,kart_body_index)
 	_add_upgrade_visuals(kart)
 	var collision = CollisionShape.new()
 	var shape = BoxShape.new()
@@ -1163,7 +1236,7 @@ func _build_player2():
 	var player2_color = CHARACTERS[selected_character2].color
 	if kart_paint_index >= 0 and kart_paint_index < KART_PAINTS.size():
 		player2_color = KART_PAINTS[kart_paint_index]
-	_make_kart_model(kart2,player2_color)
+	_make_kart_model(kart2,player2_color,kart_body_index)
 	_add_upgrade_visuals(kart2)
 	var collision2 = CollisionShape.new()
 	var shape2 = BoxShape.new()
@@ -1181,7 +1254,7 @@ func _build_ai():
 	for i in range(3):
 		var bot = Spatial.new()
 		add_child(bot)
-		_make_kart_model(bot,colors[i])
+		_make_kart_model(bot,colors[i],(i+1)%5)
 		bot.set_meta("phase",1.0+float(i)*0.55)
 		bot.set_meta("total_progress",1.0+float(i)*0.55)
 		var difficulty_scale = [0.82,1.0,1.16][ai_difficulty]
@@ -1189,7 +1262,7 @@ func _build_ai():
 		bot.set_meta("route_points",route)
 		ai_karts.append(bot)
 
-func _make_kart_model(parent,color):
+func _make_kart_model(parent,color,body_style = 0):
 	# Petit pilote stylise, construit avec des primitives legeres.
 	var driver_body = MeshInstance.new()
 	var driver_mesh = SphereMesh.new()
@@ -1216,13 +1289,15 @@ func _make_kart_model(parent,color):
 	parent.add_child(visor)
 	var body = MeshInstance.new()
 	var body_mesh = CubeMesh.new()
-	body_mesh.size = Vector3(1.7,0.65,2.5)
+	var body_sizes = [Vector3(1.7,0.65,2.5),Vector3(1.35,0.52,2.9),Vector3(2.0,0.78,2.25),Vector3(1.5,0.48,2.65),Vector3(1.9,0.72,2.15)]
+	body_mesh.size = body_sizes[clamp(int(body_style),0,4)]
 	body.mesh = body_mesh
 	body.material_override = _material(color)
 	parent.add_child(body)
 	var nose = MeshInstance.new()
 	var nose_mesh = CubeMesh.new()
-	nose_mesh.size = Vector3(1.25,0.22,0.65)
+	var nose_sizes = [Vector3(1.25,0.22,0.65),Vector3(0.85,0.18,0.9),Vector3(1.55,0.28,0.72),Vector3(1.0,0.16,0.95),Vector3(1.4,0.30,0.72)]
+	nose_mesh.size = nose_sizes[clamp(int(body_style),0,4)]
 	nose.mesh = nose_mesh
 	nose.translation = Vector3(0,0.38,-1.05)
 	nose.material_override = _material(color.lightened(0.25))
@@ -1239,6 +1314,14 @@ func _make_kart_model(parent,color):
 			wheel.translation = Vector3(x,-0.18,z)
 			wheel.material_override = _material(Color(0.025,0.025,0.035))
 			parent.add_child(wheel)
+	if int(body_style) == 1 or int(body_style) == 3:
+		_add_box(Vector3(0,0.72,1.05),Vector3(1.8,0.12,0.28),_material(color.darkened(0.3)))
+		_add_box(Vector3(0,0.95,1.18),Vector3(1.45,0.12,0.18),_material(color.lightened(0.2)))
+	elif int(body_style) == 2:
+		_add_box(Vector3(0,0.68,1.0),Vector3(2.1,0.22,0.45),_material(color.darkened(0.28)))
+	elif int(body_style) == 4:
+		for x in [-1.05,1.05]:
+			_add_box(Vector3(x,0.18,0.05),Vector3(0.22,0.35,1.9),_material(color.lightened(0.12)))
 
 func _add_upgrade_visuals(parent):
 	if engine_level > 0:
