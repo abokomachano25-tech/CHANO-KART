@@ -86,8 +86,23 @@ var turbo_positions = []
 var ramp_positions = []
 var bonus_items = []
 var collected_items = 0
+var wallet_coins = 0
+var engine_level = 0
+var turbo_level = 0
+var handling_level = 0
+var garage_layer = null
+var garage_coins_label = null
+var garage_engine_label = null
+var garage_turbo_label = null
+var garage_handling_label = null
+var garage_engine_button = null
+var garage_turbo_button = null
+var garage_handling_button = null
+var race_reward_awarded = false
+const UPGRADE_MAX_LEVEL = 3
 
 func _ready():
+	_load_progress()
 	_setup_input()
 	_build_world()
 	_start_gamepad_server()
@@ -313,9 +328,16 @@ func _show_menu():
 	start.connect("pressed",self,"_start_race")
 	panel.add_child(start)
 
+	var garage_button = Button.new()
+	garage_button.text = "GARAGE CHANO  -  AMELIORER MES KARTS"
+	garage_button.rect_position = Vector2(205,535)
+	garage_button.rect_size = Vector2(456,54)
+	garage_button.connect("pressed",self,"_open_garage")
+	panel.add_child(garage_button)
+
 	var footer = Label.new()
 	footer.text = "TELECOMMANDE : fleches / WASD   |   " + gamepad_url
-	footer.rect_position = Vector2(50,540)
+	footer.rect_position = Vector2(50,590)
 	footer.rect_size = Vector2(766,40)
 	footer.align = Label.ALIGN_CENTER
 	footer.add_color_override("font_color",Color(0.45,0.65,0.85))
@@ -340,11 +362,158 @@ func _on_track_selected(index):
 func _on_mode_selected(index):
 	game_mode = index + 1
 
+func _load_progress():
+	var save = ConfigFile.new()
+	if save.load("user://chano_kart_save.cfg") == OK:
+		wallet_coins = int(save.get_value("career","coins",0))
+		engine_level = int(save.get_value("upgrades","engine",0))
+		turbo_level = int(save.get_value("upgrades","turbo",0))
+		handling_level = int(save.get_value("upgrades","handling",0))
+
+func _save_progress():
+	var save = ConfigFile.new()
+	save.set_value("career","coins",wallet_coins)
+	save.set_value("upgrades","engine",engine_level)
+	save.set_value("upgrades","turbo",turbo_level)
+	save.set_value("upgrades","handling",handling_level)
+	save.save("user://chano_kart_save.cfg")
+
+func _upgrade_cost(level):
+	return 100 + level * 100
+
+func _open_garage():
+	if menu_layer:
+		menu_layer.queue_free()
+		menu_layer = null
+	garage_layer = CanvasLayer.new()
+	add_child(garage_layer)
+	var panel = Panel.new()
+	panel.rect_position = Vector2(250,65)
+	panel.rect_size = Vector2(866,625)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.045,0.10,0.98)
+	style.border_color = Color(0.08,0.65,1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(18)
+	panel.add_stylebox_override("panel",style)
+	garage_layer.add_child(panel)
+	var title = Label.new()
+	title.text = "GARAGE CHANO"
+	title.rect_position = Vector2(0,18)
+	title.rect_size = Vector2(866,55)
+	title.align = Label.ALIGN_CENTER
+	title.add_color_override("font_color",Color(0.18,0.78,1.0))
+	panel.add_child(title)
+	garage_coins_label = Label.new()
+	garage_coins_label.rect_position = Vector2(70,82)
+	garage_coins_label.rect_size = Vector2(720,38)
+	garage_coins_label.align = Label.ALIGN_CENTER
+	garage_coins_label.add_color_override("font_color",Color(1.0,0.78,0.18))
+	panel.add_child(garage_coins_label)
+	_add_garage_upgrade(panel,"MOTEUR","Vitesse maximale",150,"engine")
+	_add_garage_upgrade(panel,"TURBO","Accélération",245,"turbo")
+	_add_garage_upgrade(panel,"TENUE DE ROUTE","Virages plus précis",340,"handling")
+	var note = Label.new()
+	note.text = "Les améliorations sont sauvegardées sur cette TV."
+	note.rect_position = Vector2(50,455)
+	note.rect_size = Vector2(766,35)
+	note.align = Label.ALIGN_CENTER
+	note.add_color_override("font_color",Color(0.72,0.82,1.0))
+	panel.add_child(note)
+	var back = Button.new()
+	back.text = "RETOUR AU MENU"
+	back.rect_position = Vector2(255,515)
+	back.rect_size = Vector2(356,62)
+	back.connect("pressed",self,"_close_garage")
+	panel.add_child(back)
+	_refresh_garage()
+
+func _add_garage_upgrade(panel,title_text,description,y,kind):
+	var label = Label.new()
+	label.name = "label_" + kind
+	label.rect_position = Vector2(70,y)
+	label.rect_size = Vector2(420,72)
+	label.add_color_override("font_color",Color(0.88,0.92,1.0))
+	panel.add_child(label)
+	var button = Button.new()
+	button.name = "button_" + kind
+	button.rect_position = Vector2(540,y+8)
+	button.rect_size = Vector2(245,52)
+	button.connect("pressed",self,"_buy_upgrade",[kind])
+	panel.add_child(button)
+	if kind == "engine":
+		garage_engine_label = label
+		garage_engine_button = button
+	elif kind == "turbo":
+		garage_turbo_label = label
+		garage_turbo_button = button
+	else:
+		garage_handling_label = label
+		garage_handling_button = button
+	label.set_meta("title",title_text)
+	label.set_meta("description",description)
+
+func _refresh_garage():
+	if garage_layer == null:
+		return
+	garage_coins_label.text = "PORTE-MONNAIE : %d PIECES" % wallet_coins
+	var entries = [
+		[garage_engine_label,garage_engine_button,engine_level,"engine"],
+		[garage_turbo_label,garage_turbo_button,turbo_level,"turbo"],
+		[garage_handling_label,garage_handling_button,handling_level,"handling"]
+	]
+	for entry in entries:
+		var label = entry[0]
+		var button = entry[1]
+		var level = int(entry[2])
+		var kind = entry[3]
+		label.text = "%s  -  NIVEAU %d/%d\n%s" % [label.get_meta("title"),level,UPGRADE_MAX_LEVEL,label.get_meta("description")]
+		if level >= UPGRADE_MAX_LEVEL:
+			button.text = "NIVEAU MAX"
+			button.disabled = true
+		else:
+			var cost = _upgrade_cost(level)
+			button.text = "AMELIORER  -  %d" % cost
+			button.disabled = wallet_coins < cost
+
+func _buy_upgrade(kind):
+	var level = engine_level if kind == "engine" else (turbo_level if kind == "turbo" else handling_level)
+	if level >= UPGRADE_MAX_LEVEL:
+		return
+	var cost = _upgrade_cost(level)
+	if wallet_coins < cost:
+		return
+	wallet_coins -= cost
+	if kind == "engine":
+		engine_level += 1
+	elif kind == "turbo":
+		turbo_level += 1
+	else:
+		handling_level += 1
+	_save_progress()
+	_refresh_garage()
+
+func _close_garage():
+	if garage_layer:
+		garage_layer.queue_free()
+		garage_layer = null
+	_show_menu()
+
+func _kart_max_speed():
+	return SPEED_MAX + float(engine_level) * 2.0
+
+func _kart_acceleration():
+	return ACCELERATION + float(turbo_level) * 2.5
+
+func _kart_turn_rate():
+	return TURN_RATE + float(handling_level) * 0.12
+
 func _start_race():
 	if menu_layer:
 		menu_layer.queue_free()
 		menu_layer = null
 	race_started = true
+	race_reward_awarded = false
 	race_time = 0.0
 	boost_timer = 0.0
 	collected_items = 0
@@ -616,6 +785,7 @@ func _build_player():
 	kart.rotation.y = atan2(-direction.x,-direction.z)
 	add_child(kart)
 	_make_kart_model(kart,CHARACTERS[selected_character].color)
+	_add_upgrade_visuals(kart)
 	var collision = CollisionShape.new()
 	var shape = BoxShape.new()
 	shape.extents = Vector3(0.95,0.55,1.35)
@@ -641,6 +811,7 @@ func _build_player2():
 	kart2.rotation.y = atan2(-direction.x,-direction.z)
 	add_child(kart2)
 	_make_kart_model(kart2,CHARACTERS[selected_character2].color)
+	_add_upgrade_visuals(kart2)
 	var collision2 = CollisionShape.new()
 	var shape2 = BoxShape.new()
 	shape2.extents = Vector3(0.95,0.55,1.35)
@@ -713,6 +884,36 @@ func _make_kart_model(parent,color):
 			wheel.translation = Vector3(x,-0.18,z)
 			wheel.material_override = _material(Color(0.025,0.025,0.035))
 			parent.add_child(wheel)
+
+func _add_upgrade_visuals(parent):
+	if engine_level > 0:
+		for x in [-0.48,0.48]:
+			var exhaust = MeshInstance.new()
+			var exhaust_mesh = CylinderMesh.new()
+			exhaust_mesh.top_radius = 0.13
+			exhaust_mesh.bottom_radius = 0.18
+			exhaust_mesh.height = 0.7
+			exhaust.mesh = exhaust_mesh
+			exhaust.rotation_degrees.x = 90
+			exhaust.translation = Vector3(x,0.05,1.38)
+			exhaust.material_override = _material(Color(0.55,0.62,0.72))
+			parent.add_child(exhaust)
+	if handling_level > 0:
+		var spoiler = MeshInstance.new()
+		var spoiler_mesh = CubeMesh.new()
+		spoiler_mesh.size = Vector3(2.0,0.16,0.42)
+		spoiler.mesh = spoiler_mesh
+		spoiler.translation = Vector3(0,0.68,0.95)
+		spoiler.material_override = _material(Color(0.08,0.12,0.20))
+		parent.add_child(spoiler)
+	if turbo_level > 0:
+		var turbo_mark = MeshInstance.new()
+		var turbo_mesh = CubeMesh.new()
+		turbo_mesh.size = Vector3(0.72,0.08,0.65)
+		turbo_mark.mesh = turbo_mesh
+		turbo_mark.translation = Vector3(0,0.39,-1.1)
+		turbo_mark.material_override = _material(Color(0.15,0.9,1.0))
+		parent.add_child(turbo_mark)
 
 func _build_race_hud():
 	race_layer = CanvasLayer.new()
@@ -814,9 +1015,9 @@ func _physics_process(delta):
 func _drive_player_one(delta):
 	var throttle = max(Input.get_action_strength("accelerate"), float(web_controls.gas)) - max(Input.get_action_strength("brake"), float(web_controls.brake))
 	var steering = max(Input.get_action_strength("steer_right"), float(web_controls.right)) - max(Input.get_action_strength("steer_left"), float(web_controls.left))
-	speed = move_toward(speed,throttle*SPEED_MAX,ACCELERATION*delta)
+	speed = move_toward(speed,throttle*_kart_max_speed(),_kart_acceleration()*delta)
 	if abs(speed) > 0.5:
-		kart.rotate_y(-steering*TURN_RATE*delta*sign(speed))
+		kart.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed))
 	var forward = -kart.global_transform.basis.z
 	var effective_speed = speed * (1.65 if boost_timer > 0.0 else 1.0)
 	kart.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
@@ -834,9 +1035,9 @@ func _drive_player_one(delta):
 func _drive_player_two(delta):
 	var throttle = float(web_controls2.gas) - float(web_controls2.brake)
 	var steering = float(web_controls2.right) - float(web_controls2.left)
-	speed2 = move_toward(speed2,throttle*SPEED_MAX,ACCELERATION*delta)
+	speed2 = move_toward(speed2,throttle*_kart_max_speed(),_kart_acceleration()*delta)
 	if abs(speed2) > 0.5:
-		kart2.rotate_y(-steering*TURN_RATE*delta*sign(speed2))
+		kart2.rotate_y(-steering*_kart_turn_rate()*delta*sign(speed2))
 	var forward = -kart2.global_transform.basis.z
 	var effective_speed = speed2 * (1.65 if boost_timer > 0.0 else 1.0)
 	kart2.move_and_slide(Vector3(forward.x*effective_speed,0,forward.z*effective_speed),Vector3.UP)
@@ -906,11 +1107,17 @@ func _finish_race(winner = 1):
 	race_started = false
 	finish_player = winner
 	speed = 0.0
+	if not race_reward_awarded:
+		var reward = 60 + collected_items * 20
+		wallet_coins += reward
+		race_reward_awarded = true
+		_save_progress()
 	speed2 = 0.0
 	var winner_name = CHARACTERS[selected_character].name if winner == 1 else CHARACTERS[selected_character2].name
 	var result = Label.new()
-	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\nTemps : %02d:%02d" % [
-		winner_name,collected_items,int(race_time/60.0),int(fposmod(race_time,60.0))
+	var reward_text = "Pieces gagnees : %d\nSolde : %d" % [60 + collected_items * 20,wallet_coins]
+	result.text = "COURSE TERMINEE !\nVICTOIRE : %s\nBonus ramasses : %d\n%s\nTemps : %02d:%02d" % [
+		winner_name,collected_items,reward_text,int(race_time/60.0),int(fposmod(race_time,60.0))
 	]
 	result.rect_position = Vector2(350,230)
 	result.rect_size = Vector2(666,220)
